@@ -1,77 +1,110 @@
 # Horticalc
 
-Horticalc is a local, open-source fertilizer calculator for horticultural
-nutrient solutions. It turns fertilizer analyses, water data, batch volume,
-doses, and RO mixing into elemental, oxide, NPK, dissolved-ion, ion-balance, and
-EC results. The Solver works backwards from a nutrient target or published
-formula to calculate doses from the fertilizers you actually have, making it
-useful for reproducing or adapting solutions with alternative agricultural
-products.
+Horticalc is a local, open-source fertilizer calculator for growers, agronomists,
+and anyone working with nutrient solutions in horticulture or hydroponics. Build
+your own recipe and see what it supplies with your water, or recreate a published
+nutrient solution using the fertilizers you have on hand.
+
+Scale a recipe from a small trial batch to a greenhouse reservoir by changing
+the batch volume. Mix directly or prepare concentrated stocks. Save the recipe
+for next time, and share the dose table or stock preparation sheet with whoever
+will mix the batch.
+
+**[Download for Windows or Linux][release]** · [Check a recipe](#first-calculation) · [Adapt a feeding schedule](#adapt-a-feeding-schedule)
+
+- **Calculator** shows the nutrients supplied by your water and fertilizers,
+  including elemental and oxide concentrations, dissolved ions, and NPK ratios.
+- **Solver** finds a combination of your fertilizers that comes close to a
+  published formula or a stage of a manufacturer’s feeding schedule.
+- **Water analysis** lets you account for minerals already in your water and
+  see what changes when you blend it with reverse-osmosis (RO) water.
+- **Solution checks** show the balance between positive and negative ions and
+  estimate electrical conductivity (EC).
+- **Stock preparation** gives you the fertilizer amounts for each stock tank
+  and the volume to draw from each one for the final batch.
+
+![Horticalc Calculator showing the fertilizer doses, dissolved-ion concentrations, and ion balance for a 50 L batch](assets/screenshots/calculator.png)
 
 ## Quick start
 
+Open **Assets** on the [latest release][release] and choose the installer or
+portable archive for your system. `vX.Y.Z` stands for the release version.
+
 ### Windows installer (recommended)
 
-1. Download `horticalc-vX.Y.Z-windows-setup.exe` from the
-   [latest release](https://github.com/onethree7/Horticalc/releases/latest).
+1. Download `horticalc-vX.Y.Z-windows-setup.exe`.
 2. Run the installer and choose the destination and shortcuts. It installs for
    the current user without administrator rights.
-3. Start **Horticalc** from the selected Start Menu or desktop shortcut.
+3. Start **Horticalc** from the Start Menu or desktop shortcut you selected.
 
 ### Portable Windows
 
-1. Download `horticalc-vX.Y.Z-windows.zip` from the latest release.
+1. Download `horticalc-vX.Y.Z-windows.zip`.
 2. Before extracting, right-click the ZIP and open **Properties**. If Windows
    shows **Unblock** under **Security**, select it and click **Apply**.
-3. Then extract the complete archive to a writable directory and run
-   `Horticalc.exe` inside it. See [startup problems](docs/usage.md#startup-problems)
-   if it was extracted before unblocking.
+3. Extract the complete archive to a writable folder and run `Horticalc.exe`
+   from that folder.
 
 ### Linux
 
-1. Download `horticalc-vX.Y.Z-linux.tar.gz` for x86_64 from the latest release.
+1. Download `horticalc-vX.Y.Z-linux.tar.gz` for x86_64.
 2. Extract it to a writable directory.
 3. Run `./horticalc` from the extracted directory.
 
-To run from source, see [Contributing](CONTRIBUTING.md).
+To run from source, see [Contributing](CONTRIBUTING.md). To check a download’s
+checksum or build provenance, see [Verify a download](RELEASE.md#verify-a-download).
 
 ## First calculation
 
-1. Open **Calculator** and set the batch volume.
-2. Add a fertilizer and enter its dose.
-3. Select or enter the water analysis.
-4. Choose **Calculate** and inspect the nutrient and EC results.
+Use **Calculator** when you already know the fertilizer amounts and want to see
+what they supply in the finished solution.
 
-The **Solver** performs the reverse workflow: provide nutrient targets and the
-fertilizers it may use, then review the proposed doses before applying them.
+1. Set the batch volume in **Configuration**.
+2. In **Water analysis**, load your water profile or enter your analysis.
+3. Open **Calculator**, add your fertilizers, and enter the amount of each for the batch.
+4. Choose **Calculate**. Read the nutrient concentrations and estimated EC for
+   the finished mix. Use **Copy to clipboard** to share the dose table and results.
 
-## Screenshots
+## Adapt a feeding schedule
 
-### Calculator and theme palette
+Say you want to follow the flowering stage of a manufacturer’s feeding schedule,
+but you use different fertilizers. The **Solver** works out which of your
+products to combine, and how much of each to use, to get close to the same
+nutrient mix with your water.
 
-![Full-size 50 L Horticalc calculator with a labeled, softly sliced palette from 15 real Horticalc themes](assets/screenshots/flagship/flagship-calculator.png)
+Use the nutrient concentrations for that stage as your targets. If the chart
+only lists doses of the original products, enter that recipe in **Calculator**
+first to see what it supplies. In **Solver**, enter those concentrations or load
+a target profile, select the fertilizers you have, and choose **Run solver**.
+The result gives you a recipe for your batch and shows how closely it matches
+the original formula.
 
-The calculator view is one full-size screen capture. The palette beneath it
-uses crops of the selected Calculator tile from all 15 real theme captures,
-blended into a dark-to-light flow from blue and charcoal through greens and
-earth tones to pale green and cream. Fertilizer doses, dissolved ions, and ion
-balance stay visible in the main view.
+![Solver showing nutrient targets alongside the calculated mix for the selected fertilizers](assets/screenshots/flagship/solver.png)
 
-### Solver and stock solutions
+## Prepare stock solutions
 
-![Full-width Solver and Stock Solutions captures, stacked for readability](assets/screenshots/flagship/flagship-workflows.png)
+After calculating a recipe, open **Stock solutions**. Set the finished volume
+and concentration factor for each stock, then assign the fertilizers to their
+tanks. The preparation sheet shows what to weigh or measure for each tank and
+how much of each stock to add to your batch. Use **Copy to clipboard** to share
+the sheet.
 
-Separate full-size captures are available for the [Solver](assets/screenshots/flagship/solver.png)
-and [Stock Solutions](assets/screenshots/flagship/stock-solutions.png).
+![Horticalc Stock solutions showing fertilizer assignments and preparation quantities for A and B stocks](assets/screenshots/flagship/stock-solutions.png)
+
+<details>
+<summary>Calculator theme palette</summary>
+
+![The Calculator above a strip of color samples from the built-in themes](assets/screenshots/flagship/flagship-calculator.png)
+
+</details>
 
 ## System requirements and startup help
 
 Windows 10 and 11 require the
-[Microsoft WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/),
-which is already present on most current systems. If Horticalc reports it
-missing, install it from Microsoft.
+[Microsoft WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+Install it from Microsoft if Horticalc reports that it is missing.
 
-The Linux build requires GTK 3 and WebKitGTK 4.1:
+The Linux build requires GTK 3 and WebKitGTK 4.1.
 
 ```bash
 # Ubuntu, Debian, and Linux Mint
@@ -81,27 +114,33 @@ sudo apt update && sudo apt install -y libgirepository-1.0-1 gir1.2-webkit2-4.1
 sudo dnf install -y webkit2gtk4.1
 ```
 
-If a portable Windows copy reports Mark of the Web, Windows' downloaded-file
-security metadata, delete the freshly extracted application, unblock the
-original ZIP if the option appears, and extract it again. Horticalc stores
-startup details in `logs/launcher.log`.
+If you just extracted a blocked Windows ZIP, delete the freshly extracted copy,
+unblock the original ZIP in **Properties**, and extract it again. For other startup errors, check
+`logs/launcher.log` and see [Startup problems](docs/usage.md#startup-problems).
 
 ## Documentation
 
 - [Using Horticalc](docs/usage.md)
-- [Command-line interface](docs/cli.md)
-- [HTTP API](docs/api.md)
-- [Solver and EC models](docs/solver.md) · [EC](docs/ec.md)
-- [Data formats](docs/data-formats.md)
-- [Architecture](docs/architecture.md)
-- [Contributing](CONTRIBUTING.md) · [Releases](RELEASE.md) · [Security](SECURITY.md)
+- [How the Solver chooses doses](docs/solver.md) and [how EC is estimated](docs/ec.md)
+- [Command-line interface](docs/cli.md) and [HTTP API](docs/api.md)
+- [Data formats](docs/data-formats.md) and [architecture](docs/architecture.md)
 
 ## Data and safety
 
-Bundled fertilizer data and target profiles are point-in-time references, not
-manufacturer instructions. Check current labels and technical documentation
-before mixing or dosing a real solution.
+Bundled fertilizer analyses and target profiles are reference data. Check each
+product’s current label and technical sheet before mixing or dosing. For
+concentrated stocks, also check that the products assigned to each tank can be
+mixed and stored together at the planned concentration.
+
+## Help and contributions
+
+Use [GitHub Issues](https://github.com/onethree7/Horticalc/issues) to report bugs
+or suggest improvements. See [Contributing](CONTRIBUTING.md) to work on the
+project, [Releases](RELEASE.md) for packaging and verification, and
+[Security](SECURITY.md) for reporting vulnerabilities.
 
 ## License
 
-Horticalc is licensed under GPL-3.0-or-later. See [LICENSE](LICENSE).
+Horticalc is licensed under [GPL-3.0-or-later](LICENSE).
+
+[release]: https://github.com/onethree7/Horticalc/releases/latest

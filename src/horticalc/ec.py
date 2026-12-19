@@ -38,6 +38,11 @@ ION_SIMPLE_RE = re.compile(r"^(?P<formula>[A-Za-z0-9]+)(?P<sign>[+-])(?P<charge>
 
 
 def parse_ion_key(label: str) -> tuple[str, int]:
+    if label in MCCLESKEY_PARAMS:
+        return label, MCCLESKEY_PARAMS[label].z
+    if label in FALLBACK_LAMBDA_25:
+        return label, -1
+
     match = ION_CARET_RE.match(label)
     if match:
         formula = match.group("formula")

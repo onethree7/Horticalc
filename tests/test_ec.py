@@ -16,11 +16,23 @@ from horticalc.ec import (
 
 def test_parse_ion_key() -> None:
     assert parse_ion_key("Ca+2") == ("Ca2+", 2)
+    assert parse_ion_key("Ca2+") == ("Ca2+", 2)
+    assert parse_ion_key("Mg+2") == ("Mg2+", 2)
+    assert parse_ion_key("Mg2+") == ("Mg2+", 2)
     assert parse_ion_key("SO4^2-") == ("SO4^2-", -2)
     assert parse_ion_key("NH4+") == ("NH4+", 1)
     assert parse_ion_key("NO3-") == ("NO3-", -1)
     assert parse_ion_key("CO3^2-") == ("CO3^2-", -2)
     assert parse_ion_key("H2PO4-") == ("H2PO4-", -1)
+
+
+def test_compute_ec_divalent_canonical_labels_match_plus_charge_labels() -> None:
+    canonical = compute_ec({"Ca2+": 4.0, "Mg2+": 2.0, "SO4^2-": 6.0}, temps_c=(25.0,), include_atc_to_25=False)
+    legacy = compute_ec({"Ca+2": 4.0, "Mg+2": 2.0, "SO4^2-": 6.0}, temps_c=(25.0,), include_atc_to_25=False)
+
+    assert canonical["ionic_strength_mol_per_kg"] == pytest.approx(0.024, rel=0, abs=1e-12)
+    assert canonical["ec_mS_per_cm"] == pytest.approx(legacy["ec_mS_per_cm"])
+    assert canonical["warnings"] == []
 
 
 def test_invalid_ion_diagnostics_are_in_english() -> None:

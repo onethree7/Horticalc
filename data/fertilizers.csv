@@ -39,7 +39,7 @@ Biolchim K-Bomber 56,0,1.0,0.0,0.0,0.06,0.56,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
 Biolchim Kupferchelat Cu EDTA 15%,0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.15,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Copper chelate,
 Biolchim Manganchelat Mn EDTA 13%,0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.13,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Manganese chelate,
 Biolchim Microfol Combi,0,1.0,0.0,0.0,0.0,0.0,0.0,0.09,0.0,0.2696,0.04,0.04,0.015,0.015,0.005,0.001,0.0,0.0,0.0,0.0,0.0,Trace nutrients,
-Biolchim Schwefel gepresst,0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.606407672,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Source: https://www.biolchim.de/product-detail/schwefel-gepresst/ | 87 % S converted to SO4 using M(SO4)/M(S) (elemental S is insoluble; stored as stoichiometric SO4 equivalent),
+Biolchim Schwefel gepresst,0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Source: https://www.biolchim.de/product-detail/schwefel-gepresst/ | 87 % elemental S; insoluble; no dissolved SO4 counted,
 Biolchim Zinkchelat Zn EDTA 15%,0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.15,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Zinc chelate,
 Calciumcarbonat CaCO3,0,1.0,0.0,0.0,0.0,0.0,0.56,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.6,0.0,0.0,0.0,"pH increase, hardening",
 Canna Calmag Agent,1,1.1,0.0,0.051,0.0,0.0,0.068,0.024,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,

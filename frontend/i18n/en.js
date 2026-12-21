@@ -163,7 +163,7 @@ export default {
   "water.profilePlaceholder": "e.g. stadenburdenhard",
   "water.osmosisPercent": "RO-water proportion (%)",
   "water.mmolToggle": "mmol/L input & display",
-  "water.helperHint": "CO3 / CaCO3 / °KH / S are helpers: each input overwrites HCO3 or SO4.",
+  "water.helperHint": "CO3 / CaCO3 / °KH / S are helpers, converted when you leave the field: CO3 is added to HCO3, CaCO3 or °KH replaces it, and S replaces SO4.",
   "water.summaryTab": "Water analysis",
   "water.dissolvedIonsTab": "Dissolved ions",
   "water.rowWaterValues": "Water composition",

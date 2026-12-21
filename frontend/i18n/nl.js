@@ -163,7 +163,7 @@ export default {
   "water.profilePlaceholder": "bijv. stadenburdenhard",
   "water.osmosisPercent": "Aandeel RO-water (%)",
   "water.mmolToggle": "mmol/L invoer & weergave",
-  "water.helperHint": "CO3 / CaCO3 / °KH / S zijn hulpen: elke invoer overschrijft HCO3 of SO4.",
+  "water.helperHint": "CO3 / CaCO3 / °KH / S zijn hulpvelden en worden omgerekend wanneer je het veld verlaat: CO3 wordt bij HCO3 opgeteld, CaCO3 of °KH vervangt het en S vervangt SO4.",
   "water.summaryTab": "Wateranalyse",
   "water.dissolvedIonsTab": "Opgeloste ionen",
   "water.rowWaterValues": "Watersamenstelling",

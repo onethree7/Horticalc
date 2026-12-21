@@ -71,12 +71,25 @@ def test_normalize_water_profile_converts_s_to_so4() -> None:
 
 def test_normalize_water_profile_converts_alkalinity_to_hco3() -> None:
     mm = load_molar_masses()
-    normalized = normalize_water_profile(mm, {"KH": 4.0, "CaCO3": 120.0})
+    hco3_per_caco3 = mm["HCO3"] / (mm["CaCO3"] / 2.0)
 
-    expected_hco3_from_caco3 = 120.0 * mm["HCO3"] / (mm["CaCO3"] / 2.0)
-    expected_hco3_from_kh = (4.0 * 17.848) * mm["HCO3"] / (mm["CaCO3"] / 2.0)
+    assert normalize_water_profile(mm, {"CaCO3": 120.0})["HCO3"] == pytest.approx(120.0 * hco3_per_caco3)
+    assert normalize_water_profile(mm, {"KH": 4.0})["HCO3"] == pytest.approx(4.0 * 17.848 * hco3_per_caco3)
 
-    assert normalized["HCO3"] == pytest.approx(expected_hco3_from_caco3 + expected_hco3_from_kh, rel=0, abs=1e-12)
+
+@pytest.mark.parametrize("total", [{"KH": 15.3}, {"CaCO3": 15.3 * 17.848}])
+def test_total_alkalinity_replaces_the_ions_it_already_contains(total: dict[str, float]) -> None:
+    mm = load_molar_masses()
+
+    alone = normalize_water_profile(mm, total)["HCO3"]
+
+    assert alone == pytest.approx(333.0, abs=0.1)
+    assert normalize_water_profile(mm, {"HCO3": 334.0, "CO3": 5.0, **total})["HCO3"] == pytest.approx(alone)
+
+
+def test_two_statements_of_total_alkalinity_are_rejected() -> None:
+    with pytest.raises(ValueError, match="same alkalinity"):
+        normalize_water_profile(load_molar_masses(), {"KH": 15.3, "CaCO3": 273.1})
 
 
 def test_co3_water_profile_converts_to_hco3_for_solution() -> None:
@@ -86,10 +99,18 @@ def test_co3_water_profile_converts_to_hco3_for_solution() -> None:
 
     result = compute_solution(recipe, {}, molar_masses, water_mg_l)
 
-    expected_hco3_mg_l = 120.0 * molar_masses["HCO3"] / molar_masses["CO3"]
+    expected_hco3_mg_l = 120.0 * molar_masses["HCO3"] / (molar_masses["CO3"] / 2.0)
     expected_hco3_mmol_l = expected_hco3_mg_l / molar_masses["HCO3"]
     assert result.water_elements_mg_l["HCO3"] == pytest.approx(expected_hco3_mg_l, rel=0, abs=1e-12)
     assert result.water_ions_mmol_l["HCO3-"] == pytest.approx(expected_hco3_mmol_l, rel=0, abs=1e-12)
+
+
+def test_normalize_water_profile_adds_carbonate_to_existing_hco3() -> None:
+    mm = load_molar_masses()
+    co3_added = 5.0 * mm["HCO3"] / (mm["CO3"] / 2.0)
+
+    normalized_co3 = normalize_water_profile(mm, {"HCO3": 120.0, "CO3": 5.0})
+    assert normalized_co3["HCO3"] == pytest.approx(120.0 + co3_added, rel=0, abs=1e-12)
 
 
 def test_solve_recipe_data_includes_co3_derived_hco3() -> None:
@@ -106,5 +127,5 @@ def test_solve_recipe_data_includes_co3_derived_hco3() -> None:
 
     result = solve_recipe_data(recipe, ferts=ferts, mm=molar_masses, water_profile_data=water_profile_data)
 
-    expected_hco3_mg_l = 120.0 * molar_masses["HCO3"] / molar_masses["CO3"]
+    expected_hco3_mg_l = 120.0 * molar_masses["HCO3"] / (molar_masses["CO3"] / 2.0)
     assert result.achieved_elements_mg_l["HCO3"] == pytest.approx(expected_hco3_mg_l, rel=0, abs=1e-12)

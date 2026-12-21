@@ -124,7 +124,8 @@ def normalize_water_profile(mm: Dict[str, float], water_mg_l: Dict[str, float]) 
     def hco3_from_co3(mg_l_co3: float) -> float:
         if mg_l_co3 == 0.0:
             return 0.0
-        return mg_l_co3 * _mm(mm, "HCO3") / _mm(mm, "CO3")
+        equiv_weight_co3 = _mm(mm, "CO3") / 2.0
+        return mg_l_co3 * _mm(mm, "HCO3") / equiv_weight_co3
 
     def hco3_from_kh(dkh: float) -> float:
         if dkh == 0.0:
@@ -135,11 +136,13 @@ def normalize_water_profile(mm: Dict[str, float], water_mg_l: Dict[str, float]) 
     for key in WATER_PROFILE_KEYS:
         add(key, raw.get(key, 0.0))
 
-    helper_hco3 = (
-        hco3_from_co3(raw.get("CO3", 0.0)) + hco3_from_caco3(raw.get("CaCO3", 0.0)) + hco3_from_kh(raw.get("KH", 0.0))
-    )
-    if helper_hco3 > 0.0:
-        normalized["HCO3"] = helper_hco3
+    # CO3 and HCO3 are separate ions. CaCO3 and KH each state the total alkalinity of both.
+    add("HCO3", hco3_from_co3(raw.get("CO3", 0.0)))
+    caco3, kh = raw.get("CaCO3", 0.0), raw.get("KH", 0.0)
+    if caco3 > 0.0 and kh > 0.0:
+        raise ValueError("water_mg_l: CaCO3 and KH describe the same alkalinity; provide only one")
+    if caco3 > 0.0 or kh > 0.0:
+        normalized["HCO3"] = hco3_from_caco3(caco3) + hco3_from_kh(kh)
 
     add("P2O5", p2o5_from_po4(raw.get("PO4", 0.0)))
     add("P2O5", p2o5_from_p(raw.get("P", 0.0)))

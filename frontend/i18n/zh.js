@@ -163,7 +163,7 @@ export default {
   "water.profilePlaceholder": "例如 stadenburdenhard",
   "water.osmosisPercent": "反渗透水比例 (%)",
   "water.mmolToggle": "mmol/L 输入和显示",
-  "water.helperHint": "CO3 / CaCO3 / °KH / S 是辅助项：每次输入都会覆盖 HCO3 或 SO4。",
+  "water.helperHint": "CO3 / CaCO3 / °KH / S 是辅助项，离开输入框时换算：CO3 计入 HCO3，CaCO3 或 °KH 会替换 HCO3，S 会替换 SO4。",
   "water.summaryTab": "水质分析",
   "water.dissolvedIonsTab": "溶解离子",
   "water.rowWaterValues": "水质组成",

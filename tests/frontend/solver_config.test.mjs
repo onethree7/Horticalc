@@ -5,6 +5,7 @@ import {
   applySolverConfig,
   buildSolverConfigPayload,
   normalizeSolverConfigDefinitions,
+  readConcentrationLimits,
   sanitizeSolverConfig,
 } from "../../frontend/app/solver_config.js";
 import { buildSolvePayload, formatClipboardIonLabel } from "../../frontend/app/solver_payload.js";
@@ -80,4 +81,9 @@ test("zero nitrogen form targets reach the domain objective selection", () => {
     solverConfig: { nitrogen_objective_mode: "n_forms_only" },
   });
   assert.deepEqual(payload.targets, { N_NO3: 100, N_NH4: 0, N_UREA: 0 });
+});
+
+test("concentration limits keep unrelated entries and drop empty inputs", () => {
+  const controls = { Cl: { value: "70,5" }, Na: { value: "" }, N_NH4: { value: "0" } };
+  assert.deepEqual(readConcentrationLimits(controls, { Na: 50, Cu: 1 }), { Cl: 70.5, N_NH4: 0, Cu: 1 });
 });

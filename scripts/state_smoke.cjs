@@ -407,7 +407,7 @@ async function assertIgnoredObjectives(page, setConfig) {
   setConfig({ solver_model: "mass_nnls", ignored_elements: ["Cu"] });
   await page.reload();
   await page.locator('#apiStatus[data-state="ready"]').waitFor();
-  for (const model of ["mass_nnls", "nnls_tuning", "hierarchical"]) {
+  for (const model of ["mass_nnls", "nnls_tuning", "precision", "hierarchical"]) {
     await page.locator('[data-shell-view="solver"]').click();
     await page.locator("#solverMode details.solver-advanced-config").evaluate((details) => { details.open = true; });
     await page.locator("#solverAutoApply").uncheck();

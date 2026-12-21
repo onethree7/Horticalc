@@ -1,7 +1,7 @@
 import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
 import { buildAlignedRows, buildDoseTable, formatNumber } from "./formatting.js";
 import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_payload.js";
-import { solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
+import { solverDiagnosticsSummary, solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
 
 export function buildSolverPrintableText({
   result,
@@ -23,7 +23,10 @@ export function buildSolverPrintableText({
           units.formatVolumeValue(units.litersToDisplayVolume(Number(liters) || 0)),
         ],
         [t("solver.clipboardOsmosis"), formatNumber(Number(osmosisPercent))],
-        [t("solver.modelLabel"), solverModelLabel(result?.solver_model, t)],
+        [
+          t("solver.modelLabel"),
+          [solverModelLabel(result?.solver_model, t), solverDiagnosticsSummary(result, t)].filter(Boolean).join(" · "),
+        ],
       ],
       [1],
     ),

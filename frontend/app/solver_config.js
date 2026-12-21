@@ -76,6 +76,16 @@ export function buildSolverConfigPayload(definitions, controls) {
   return config;
 }
 
+export function readConcentrationLimits(controls, current = {}) {
+  const limits = { ...current };
+  Object.entries(controls).forEach(([element, input]) => {
+    const value = input ? parseDecimalInput(input.value) : null;
+    if (value !== null && value >= 0) limits[element] = value;
+    else delete limits[element];
+  });
+  return limits;
+}
+
 export function applySolverConfig(definitions, controls, config = {}) {
   const sanitized = sanitizeSolverConfig(config, definitions);
   definitions.forEach((definition) => {

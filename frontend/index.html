@@ -537,6 +537,7 @@
             <label>
               <span data-i18n="solver.modelLabel">Solver model</span>
               <select id="solverConfigModel">
+                <option value="precision" data-i18n="solver.model.precision">Precision (most targets hit, experimental)</option>
                 <option value="mass_nnls" data-i18n="solver.model.massNnls">Mass balance (mg/L², experimental)</option>
                 <option value="hierarchical" data-i18n="solver.model.hierarchical">Prioritized targets (experimental)</option>
                 <option value="nnls_tuning" data-i18n="solver.model.nnlsTuning">NNLS + tuning (standard)</option>
@@ -728,6 +729,26 @@
               <label>
                 <span data-i18n="solver.config.nGovernorWeight">N-governor weight</span>
                 <input id="solverConfigNTotalGovernorWeight" type="text" inputmode="decimal" value="1" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.hitTolerance">Precision: hit tolerance (%)</span>
+                <input id="solverConfigHitTolerancePercent" type="text" inputmode="decimal" value="1" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.doseStep">Precision: scale step per product (g or mL, 0 = off)</span>
+                <input id="solverConfigDoseStep" type="text" inputmode="decimal" value="0" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.limitCl">Precision: maximum Cl (mg/L, empty = none)</span>
+                <input id="solverLimitCl" type="text" inputmode="decimal" value="" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.limitNa">Precision: maximum Na (mg/L, empty = none)</span>
+                <input id="solverLimitNa" type="text" inputmode="decimal" value="" />
+              </label>
+              <label>
+                <span data-i18n="solver.config.limitNh4">Precision: maximum NH4-N (mg/L, empty = none)</span>
+                <input id="solverLimitNNh4" type="text" inputmode="decimal" value="" />
               </label>
             </div>
           </details>

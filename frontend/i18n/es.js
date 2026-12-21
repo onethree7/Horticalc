@@ -251,8 +251,6 @@ export default {
   "solver.diagnostics.limitsExceeded": "ya por encima del límite sin fertilizante añadido: {elements}",
   "solver.config.hitTolerance": "Precisión: tolerancia de acierto (%)",
   "solver.config.doseStep": "Precisión: paso de balanza por producto (g o mL, 0 = desactivado)",
-  "solver.config.limitCl": "Precisión: máximo de Cl (mg/L, vacío = ninguno)",
-  "solver.config.limitNa": "Precisión: máximo de Na (mg/L, vacío = ninguno)",
   "solver.config.limitNh4": "Precisión: máximo de NH4-N (mg/L, vacío = ninguno)",
   "solver.model.hierarchical": "Objetivos priorizados (eliminado)",
   "solver.model.nnlsTuning": "NNLS + ajustes",

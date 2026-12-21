@@ -537,12 +537,12 @@
             <label>
               <span data-i18n="solver.modelLabel">Solver model</span>
               <select id="solverConfigModel">
-                <option value="automatic" data-i18n="solver.model.automatic">Automatic (balanced, experimental)</option>
+                <option value="automatic" data-i18n="solver.model.automatic">Automatic (balanced, standard)</option>
                 <option value="precision" data-i18n="solver.model.precision">Precision (most targets hit, experimental)</option>
-                <option value="nnls_tuning" data-i18n="solver.model.nnlsTuning">NNLS + tuning (standard)</option>
+                <option value="nnls_tuning" data-i18n="solver.model.nnlsTuning">NNLS + tuning</option>
               </select>
             </label>
-            <p class="hint" id="solverMassModelHint" data-i18n="solver.modelNnlsTuningHint">Standard model. NNLS with optional relative-weighting, singleton, and IRLS tuning.</p>
+            <p class="hint" id="solverMassModelHint" data-i18n="solver.modelAutomaticHint">Standard model. Just choose targets and fertilizers, then solve. N, P, K, Ca, and Mg count most, S may run higher, Fe, Mn, and Zn should not collapse, and Cu, B, and Mo may end up somewhat above target.</p>
           </div>
           <div class="solver-workbench">
             <div class="solver-results solver-comparison-grid">

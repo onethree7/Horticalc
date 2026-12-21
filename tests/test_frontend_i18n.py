@@ -92,7 +92,7 @@ def test_hydroponic_calculator_title_is_a_stable_product_name() -> None:
         assert catalog["calculator.title"] == "Hydroponic Solution Calculator", locale
 
 
-def test_nonstandard_solver_models_are_marked_experimental_in_every_locale() -> None:
+def test_only_the_precision_model_is_marked_experimental_in_every_locale() -> None:
     markers = {
         "de": "experimentell",
         "en": "experimental",
@@ -103,8 +103,8 @@ def test_nonstandard_solver_models_are_marked_experimental_in_every_locale() -> 
 
     for locale, marker in markers.items():
         catalog = _catalog(locale)
-        assert marker in catalog["solver.model.automatic"].casefold(), locale
-        assert marker in catalog["solver.modelAutomaticHint"].casefold(), locale
+        assert marker not in catalog["solver.model.automatic"].casefold(), locale
+        assert marker not in catalog["solver.modelAutomaticHint"].casefold(), locale
         assert marker in catalog["solver.model.precision"].casefold(), locale
         assert marker in catalog["solver.modelPrecisionHint"].casefold(), locale
         assert marker not in catalog["solver.model.nnlsTuning"].casefold(), locale

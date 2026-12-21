@@ -21,6 +21,24 @@ RETIRED_SOLVER_MODELS: dict[str, dict[str, Any]] = {
         "s_objective_enabled": True,
     },
 }
+# Settings that only affect NNLS + tuning, the only model when setups did not name one yet.
+NNLS_TUNING_KEYS = {
+    "relative_weighting",
+    "overshoot_penalty",
+    "irls_max_outer_iter",
+    "scale_eps_mg_per_l",
+    "singleton_supplier_enabled",
+    "singleton_share_threshold",
+    "singleton_max_regress_pp",
+    "singleton_underfill_enabled",
+    "singleton_underfill_share_threshold",
+    "singleton_underfill_max_iter",
+    "nitrogen_objective_mode",
+    "s_objective_enabled",
+    "n_total_governor_enabled",
+    "n_total_governor_weight",
+    "n_form_priority_weights",
+}
 TARGET_PRIORITY_DIRECTIONS = ("under", "over")
 MIN_TARGET_PRIORITY = 0
 MAX_TARGET_PRIORITY = 4
@@ -32,7 +50,7 @@ SOLVER_CONFIG_DEFINITIONS: tuple[dict[str, Any], ...] = (
     {
         "key": "solver_model",
         "type": "string",
-        "default": "nnls_tuning",
+        "default": "automatic",
         "choices": list(SOLVER_MODELS),
     },
     {
@@ -228,6 +246,14 @@ def migrate_solver_config(values: Mapping[str, Any]) -> dict[str, Any]:
     return {**values, **(successor or {})}
 
 
+def with_solver_model(values: Mapping[str, Any]) -> dict[str, Any]:
+    """Complete a saved configuration whose tuning settings would lose their effect without a model name."""
+    migrated = migrate_solver_config(values)
+    if "solver_model" not in migrated and NNLS_TUNING_KEYS & migrated.keys():
+        migrated["solver_model"] = "nnls_tuning"
+    return migrated
+
+
 def validate_solver_config(
     values: Mapping[str, Any] | None,
     *,
@@ -342,7 +368,7 @@ def validate_solver_config(
 
 def resolve_solver_config(values: Mapping[str, Any] | None) -> dict[str, Any]:
     resolved = deepcopy(SOLVER_CONFIG_DEFAULTS)
-    resolved.update(validate_solver_config(values))
+    resolved.update(with_solver_model(validate_solver_config(values)))
     return resolved
 
 

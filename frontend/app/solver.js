@@ -183,7 +183,7 @@ function persistSolverConfig(config = buildCurrentSolverConfig()) {
 }
 
 function syncSolverModelControls() {
-  const model = solverConfigControls.solver_model?.value || NNLS_TUNING_MODEL;
+  const model = solverConfigControls.solver_model?.value || AUTOMATIC_MODEL;
   const tuningEnabled = model === NNLS_TUNING_MODEL;
   const precisionEnabled = model === PRECISION_MODEL;
   Object.entries(solverConfigControls).forEach(([key, input]) => {
@@ -195,7 +195,7 @@ function syncSolverModelControls() {
     if (input) input.disabled = !precisionEnabled;
   });
   if (solverMassModelHint) {
-    const hintKey = MODEL_HINTS[model] || MODEL_HINTS[NNLS_TUNING_MODEL];
+    const hintKey = MODEL_HINTS[model] || MODEL_HINTS[AUTOMATIC_MODEL];
     solverMassModelHint.dataset.i18n = hintKey;
     solverMassModelHint.textContent = t(hintKey);
   }

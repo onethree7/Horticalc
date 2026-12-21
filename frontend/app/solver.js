@@ -95,8 +95,6 @@ const solverConfigControls = {
   dose_step: qs("#solverConfigDoseStep"),
 };
 const solverLimitControls = {
-  Cl: qs("#solverLimitCl"),
-  Na: qs("#solverLimitNa"),
   N_NH4: qs("#solverLimitNNh4"),
 };
 const solverTargetDefinitions = [
@@ -136,7 +134,10 @@ const PRECISION_CONTROLS = new Set(["hit_tolerance_percent", "dose_step"]);
 const SHARED_CONTROLS = new Set(["nitrogen_objective_mode"]);
 
 function setConcentrationLimits(limits) {
-  solverConcentrationLimits = { ...(limits || {}) };
+  // Limits without a field would constrain the recipe invisibly.
+  solverConcentrationLimits = Object.fromEntries(
+    Object.entries(limits || {}).filter(([element]) => solverLimitControls[element]),
+  );
   Object.entries(solverLimitControls).forEach(([element, input]) => {
     if (input) input.value = String(solverConcentrationLimits[element] ?? "");
   });

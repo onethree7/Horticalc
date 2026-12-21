@@ -251,8 +251,6 @@ export default {
   "solver.diagnostics.limitsExceeded": "schon ohne Düngerzugabe über der Obergrenze: {elements}",
   "solver.config.hitTolerance": "Präzision: Treffertoleranz (%)",
   "solver.config.doseStep": "Präzision: Waagenschritt je Dünger (g oder mL, 0 = aus)",
-  "solver.config.limitCl": "Präzision: Maximum Cl (mg/L, leer = keins)",
-  "solver.config.limitNa": "Präzision: Maximum Na (mg/L, leer = keins)",
   "solver.config.limitNh4": "Präzision: Maximum NH4-N (mg/L, leer = keins)",
   "solver.model.hierarchical": "Priorisierte Ziele (entfernt)",
   "solver.model.nnlsTuning": "NNLS + Tuning",

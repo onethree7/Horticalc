@@ -137,7 +137,8 @@ outweighs it. Priorities are trade-offs, not strict stages.
 
 With a positive `dose_step`, the Solver searches the multiples around the
 continuous optimum instead of rounding each product alone. Limits also apply to
-elements without a target. If water and fixed doses already exceed a limit, no
+elements without a target. The interface offers `N_NH4`; other elements are
+available through the API, YAML, and CLI. If water and fixed doses already exceed a limit, no
 product that supplies the element is added and the result lists it in
 `diagnostics.limits_exceeded`.
 

@@ -251,8 +251,6 @@ export default {
   "solver.diagnostics.limitsExceeded": "未添加肥料时已超过上限：{elements}",
   "solver.config.hitTolerance": "精确：命中容差（%）",
   "solver.config.doseStep": "精确：每种肥料的称量步长（g 或 mL，0 = 关闭）",
-  "solver.config.limitCl": "精确：Cl 上限（mg/L，留空 = 无）",
-  "solver.config.limitNa": "精确：Na 上限（mg/L，留空 = 无）",
   "solver.config.limitNh4": "精确：NH4-N 上限（mg/L，留空 = 无）",
   "solver.model.hierarchical": "优先目标（已移除）",
   "solver.model.nnlsTuning": "NNLS + 参数调优",

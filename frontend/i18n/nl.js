@@ -251,8 +251,6 @@ export default {
   "solver.diagnostics.limitsExceeded": "al boven de limiet zonder toegevoegde meststof: {elements}",
   "solver.config.hitTolerance": "Precisie: treffertolerantie (%)",
   "solver.config.doseStep": "Precisie: weegstap per product (g of mL, 0 = uit)",
-  "solver.config.limitCl": "Precisie: maximum Cl (mg/L, leeg = geen)",
-  "solver.config.limitNa": "Precisie: maximum Na (mg/L, leeg = geen)",
   "solver.config.limitNh4": "Precisie: maximum NH4-N (mg/L, leeg = geen)",
   "solver.model.hierarchical": "Geprioriteerde doelen (verwijderd)",
   "solver.model.nnlsTuning": "NNLS + tuning",

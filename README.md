@@ -143,6 +143,8 @@ project, [Releases](RELEASE.md) for packaging and verification, and
 
 - Reid Ryo Kawane ([@mrsoarer-rgb](https://github.com/mrsoarer-rgb)) for
   correcting fertilizer analyses and the carbonate conversion.
+- Daniel Fernandez for [HydroBuddy](https://github.com/danielfppps/hydrobuddy)
+  and his articles on [Science in Hydroponics](https://scienceinhydroponics.com/).
 
 ## License
 

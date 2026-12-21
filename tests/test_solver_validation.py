@@ -212,7 +212,7 @@ def test_water_profile_overshoot_remains_visible_in_errors() -> None:
     assert result.errors_percent["Ca"] == pytest.approx(100.0, abs=1e-12)
 
 
-@pytest.mark.parametrize("model", ["mass_nnls", "hierarchical", "nnls_tuning"])
+@pytest.mark.parametrize("model", ["mass_nnls", "hierarchical", "precision", "nnls_tuning"])
 @pytest.mark.parametrize("urea_as_nh4", [False, True])
 @pytest.mark.parametrize("fixed_dose", [0.0, 0.02])
 def test_solver_urea_mode_matches_delivered_nitrogen_with_water_and_fixed_doses(
@@ -252,7 +252,7 @@ def test_solver_urea_mode_matches_delivered_nitrogen_with_water_and_fixed_doses(
     )
 
 
-@pytest.mark.parametrize("model", ["mass_nnls", "hierarchical", "nnls_tuning"])
+@pytest.mark.parametrize("model", ["mass_nnls", "hierarchical", "precision", "nnls_tuning"])
 def test_ammonium_mode_does_not_claim_to_supply_urea(model: str) -> None:
     result = solve_recipe_data(
         {

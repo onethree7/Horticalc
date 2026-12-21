@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
 import numpy as np
+from scipy.optimize import lsq_linear
 
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     DEFAULT_PORTFOLIO_MACRO_KEYS,
     DEFAULT_PORTFOLIO_MICRO_KEYS,
     FERTILIZER_N_FORM_OUTPUT_KEYS,
+    MACRO_TARGET_KEYS,
     N_FORM_KEYS,
     OTHER_ELEMENT_FORMS,
     OXIDE_ELEMENT_FORMS,
@@ -28,6 +30,7 @@ from .data_io import (
     load_water_profile_data,
 )
 from .paths import resolve_water_profile_name
+from .precision_solver import solve_precision
 from .priority_solver import solve_hierarchical_priorities
 from .solver_config import (
     DEFAULT_TARGET_PRIORITY,
@@ -41,6 +44,13 @@ ALWAYS_IGNORED_TARGETS = {"NA", "CL"}
 S_TARGETS = {"S"}
 DEFAULT_SOLVER_CONFIG = dict(SOLVER_CONFIG_DEFAULTS)
 SOLVER_OUTPUT_DOSE_EPSILON = 1e-10
+# Settings of other models must not switch off the default candidate comparison.
+NON_TUNING_CONFIG_KEYS = {"target_priorities", "hit_tolerance_percent", "dose_step", "concentration_limits"}
+PORTFOLIO_SCORE_DECIMALS = 3
+PRECISION_MACRO_WEIGHT = 3.0
+PRECISION_PRIORITY_WEIGHTS = {0: 0.0, 1: 9.0, 2: 3.0, 3: 1.0, 4: 1.0 / 3.0}
+# Keeps a direction with priority 0 from running away while the other direction is active.
+PRECISION_REPORT_ONLY_WEIGHT = 0.01
 
 
 @dataclass
@@ -56,6 +66,7 @@ class SolveResult:
     achieved_elements_mg_l: Dict[str, float]
     errors_mg_l: Dict[str, float]
     errors_percent: Dict[str, float]
+    diagnostics: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
@@ -70,6 +81,7 @@ class SolveResult:
             "achieved_elements_mg_per_l": self.achieved_elements_mg_l,
             "errors_mg_per_l": self.errors_mg_l,
             "errors_percent": self.errors_percent,
+            "diagnostics": self.diagnostics,
         }
 
 
@@ -120,27 +132,21 @@ def _bounded_nnls(
     if np.all(np.isinf(upper)):
         return _nnls(A, b, tol=tol)
 
-    unconstrained = _nnls(A, b, tol=tol)
-    x = np.clip(unconstrained, 0.0, upper)
-    spectral_norm = float(np.linalg.norm(A, ord=2))
-    if spectral_norm <= tol:
-        return np.zeros(A.shape[1])
-    step = 1.0 / (spectral_norm * spectral_norm)
-    y = x.copy()
-    momentum = 1.0
-    for _ in range(max_iter):
-        gradient = A.T @ (A @ y - b)
-        updated = np.clip(y - step * gradient, 0.0, upper)
-        if np.max(np.abs(updated - x), initial=0.0) <= tol * max(
-            1.0,
-            np.max(np.abs(x), initial=0.0),
-        ):
-            x = updated
-            break
-        next_momentum = (1.0 + np.sqrt(1.0 + 4.0 * momentum * momentum)) / 2.0
-        y = updated + ((momentum - 1.0) / next_momentum) * (updated - x)
-        x = updated
-        momentum = next_momentum
+    x = np.zeros(A.shape[1])
+    usable = upper > 0.0
+    if not np.any(usable):
+        return x
+    column_scale = np.linalg.norm(A[:, usable], axis=0)
+    column_scale[column_scale <= tol] = 1.0
+    result = lsq_linear(
+        A[:, usable] / column_scale,
+        b,
+        bounds=(0.0, upper[usable] * column_scale),
+        method="bvls",
+        tol=1e-12,
+        max_iter=max_iter,
+    )
+    x[usable] = result.x / column_scale
     return np.clip(x, 0.0, upper)
 
 
@@ -437,7 +443,11 @@ def _solver_config_value_matches_default(key: str, value: object) -> bool:
 def _uses_default_solver_portfolio(solver_config: Dict[str, object]) -> bool:
     if not solver_config:
         return True
-    return all(_solver_config_value_matches_default(str(key), value) for key, value in solver_config.items())
+    return all(
+        _solver_config_value_matches_default(str(key), value)
+        for key, value in solver_config.items()
+        if key not in NON_TUNING_CONFIG_KEYS
+    )
 
 
 def _percent_errors(
@@ -489,7 +499,7 @@ def _default_portfolio_score(
         for key in objective_keys
         if key not in {"N_total", *DEFAULT_PORTFOLIO_MACRO_KEYS, *DEFAULT_PORTFOLIO_MICRO_KEYS, *N_FORM_KEYS}
     ]
-    return (
+    scores = (
         n_total_error,
         _max_percent_error(macro_keys, targets_raw, achieved_elements),
         _rms_percent_error(macro_keys, targets_raw, achieved_elements),
@@ -497,6 +507,8 @@ def _default_portfolio_score(
         _max_percent_error(micro_keys, targets_raw, achieved_elements),
         _rms_percent_error(other_keys, targets_raw, achieved_elements),
     )
+    # Rounding noise in a leading score must not decide the comparison.
+    return tuple(round(score, PORTFOLIO_SCORE_DECIMALS) for score in scores)
 
 
 def _singleton_supplier_pass(
@@ -565,14 +577,17 @@ def _singleton_supplier_pass(
         else:
             raise ValueError(f"Unknown singleton supplier mode: {mode}")
         achieved_new = recompute_achieved_fn(proposed)
-        score_fn = _objective_percent_errors if mode == "overshoot" else _score_percent_errors
-        old_score = score_fn(objective_keys, targets_raw, achieved_elements, scale_eps_mg_per_l=scale_eps_mg_per_l)
-        new_score = score_fn(objective_keys, targets_raw, achieved_new, scale_eps_mg_per_l=scale_eps_mg_per_l)
+        old_errors = _objective_percent_errors(
+            objective_keys, targets_raw, achieved_elements, scale_eps_mg_per_l=scale_eps_mg_per_l
+        )
+        new_errors = _objective_percent_errors(
+            objective_keys, targets_raw, achieved_new, scale_eps_mg_per_l=scale_eps_mg_per_l
+        )
         improves = (mode == "overshoot" and achieved_new.get(key, 0.0) <= achieved_elements.get(key, 0.0)) or (
             mode == "underfill" and achieved_new.get(key, 0.0) >= achieved_elements.get(key, 0.0)
         )
         regression_ok = all(
-            new_val <= old_val + max_regress_pp for new_val, old_val in zip(new_score, old_score, strict=True)
+            new_val <= old_val + max_regress_pp for new_val, old_val in zip(new_errors, old_errors, strict=True)
         )
         if improves and regression_ok:
             adjusted = proposed
@@ -635,6 +650,7 @@ class _PreparedProblem:
     upper_bounds: np.ndarray
     matrix: np.ndarray
     remaining_targets: np.ndarray
+    water_elements: Dict[str, float]
     solver_config: dict[str, Any]
 
 
@@ -803,19 +819,23 @@ def _prepare_solve_problem(
     solver_config = resolve_solver_config(recipe.get("solver_config"))
     mass_model_enabled = solver_config["solver_model"] == "mass_nnls"
     hierarchical_model_enabled = solver_config["solver_model"] == "hierarchical"
-    mass_objective_model_enabled = mass_model_enabled or hierarchical_model_enabled
-    mass_nitrogen_mode = "n_total_only" if targets.get("N_total", 0.0) > 0.0 else "as_targets"
+    precision_model_enabled = solver_config["solver_model"] == "precision"
+    priority_model_enabled = hierarchical_model_enabled or precision_model_enabled
+    nitrogen_mode = (
+        "n_total_only" if mass_model_enabled or hierarchical_model_enabled else solver_config["nitrogen_objective_mode"]
+    )
+    if nitrogen_mode == "n_total_only" and targets.get("N_total", 0.0) <= 0.0:
+        # Without a total, dropping the nitrogen forms would leave nitrogen uncontrolled.
+        nitrogen_mode = "as_targets"
     objective_keys = _objective_keys(
         targets,
-        nitrogen_objective_mode=(
-            mass_nitrogen_mode if mass_objective_model_enabled else solver_config["nitrogen_objective_mode"]
-        ),
-        s_objective_enabled=True if mass_objective_model_enabled else solver_config["s_objective_enabled"],
+        nitrogen_objective_mode=nitrogen_mode,
+        s_objective_enabled=mass_model_enabled or priority_model_enabled or solver_config["s_objective_enabled"],
     )
     configured_ignored_elements = list(solver_config["ignored_elements"])
     ignored_element_set = set(configured_ignored_elements)
     target_priorities: dict[str, dict[str, int]] = {}
-    if hierarchical_model_enabled:
+    if priority_model_enabled:
         configured_priorities = solver_config["target_priorities"]
         active_objective_keys: list[str] = []
         ignored_elements: list[str] = []
@@ -926,6 +946,7 @@ def _prepare_solve_problem(
         upper_bounds=upper_bounds,
         matrix=matrix,
         remaining_targets=remaining_targets,
+        water_elements=water_only.elements_mg_l,
         solver_config=solver_config,
     )
 
@@ -972,6 +993,7 @@ def _build_solve_result(
     variant_result: _VariantResult,
     *,
     priority_stages: List[Dict[str, int | float]] | None = None,
+    diagnostics: Dict[str, Any] | None = None,
 ) -> SolveResult:
     fertilizers_out, achieved_elements = variant_result
     errors_mg_l: dict[str, float] = {}
@@ -994,6 +1016,7 @@ def _build_solve_result(
         achieved_elements_mg_l=achieved_elements,
         errors_mg_l=errors_mg_l,
         errors_percent=errors_percent,
+        diagnostics=diagnostics or {},
     )
 
 
@@ -1006,6 +1029,7 @@ def _validate_solve_result(result: SolveResult) -> SolveResult:
     model_label = {
         "mass_nnls": "Mass NNLS",
         "hierarchical": "Hierarchical solver",
+        "precision": "Precision solver",
         "nnls_tuning": "NNLS + tuning solver",
     }.get(result.solver_model, f"Solver model {result.solver_model!r}")
     if not all(np.isfinite(value) for value in values):
@@ -1057,6 +1081,71 @@ def _solve_hierarchical(problem: _PreparedProblem) -> SolveResult:
     )
 
 
+def _precision_weights(problem: _PreparedProblem) -> list[tuple[float, float]]:
+    weights = []
+    for key in problem.objective_keys:
+        base = PRECISION_MACRO_WEIGHT if key in MACRO_TARGET_KEYS else 1.0
+        priorities = problem.target_priorities[key]
+        under, over = (PRECISION_PRIORITY_WEIGHTS[priorities[direction]] for direction in ("under", "over"))
+        weights.append((base * (under or PRECISION_REPORT_ONLY_WEIGHT), base * (over or PRECISION_REPORT_ONLY_WEIGHT)))
+    return weights
+
+
+def _solve_precision(problem: _PreparedProblem) -> SolveResult:
+    config = problem.solver_config
+    scales = np.array([problem.targets.get(key, 0.0) for key in problem.objective_keys], dtype=float)
+    scales[scales <= 0.0] = config["scale_eps_mg_per_l"]
+    limits: dict[str, float] = config["concentration_limits"]
+    limit_matrix = _build_matrix(
+        problem.allowed,
+        problem.molar_masses,
+        list(limits),
+        problem.liters,
+        urea_as_nh4=bool(problem.recipe.get("urea_as_nh4", False)),
+    )
+    unavoidable = limit_matrix @ problem.fixed_weights + np.array(
+        [problem.water_elements.get(key, 0.0) for key in limits], dtype=float
+    )
+    limit_values = np.array(list(limits.values()), dtype=float)
+    variable_fertilizers = [
+        fertilizer for fertilizer, variable in zip(problem.allowed, problem.variable_mask, strict=True) if variable
+    ]
+    solved = solve_precision(
+        problem.matrix[:, problem.variable_mask],
+        problem.remaining_targets - problem.matrix @ problem.fixed_weights,
+        scales,
+        problem.upper_bounds[problem.variable_mask],
+        _precision_weights(problem),
+        np.array([float(fertilizer.weight_factor or 1.0) for fertilizer in variable_fertilizers], dtype=float),
+        hit_tolerance=config["hit_tolerance_percent"] / 100.0,
+        limit_matrix=limit_matrix[:, problem.variable_mask],
+        limits=limit_values - unavoidable,
+        dose_step=config["dose_step"],
+    )
+    weights = problem.fixed_weights.copy()
+    weights[problem.variable_mask] += solved.doses
+    variant_result = _VariantRunner(problem)._build_solution_for_weights(weights)
+    achieved = variant_result[1]
+    errors = _objective_percent_errors(
+        problem.objective_keys, problem.targets, achieved, scale_eps_mg_per_l=config["scale_eps_mg_per_l"]
+    )
+    return _build_solve_result(
+        problem,
+        variant_result,
+        diagnostics={
+            "targets_hit": sum(error <= config["hit_tolerance_percent"] + 1e-4 for error in errors),
+            "targets_total": len(errors),
+            "proven_optimal": solved.proven_optimal,
+            "cost": solved.cost,
+            "cost_lower_bound": solved.lower_bound,
+            # Water or fixed doses alone already exceed these limits.
+            "limits_exceeded": [
+                key for key, limit, base in zip(limits, limit_values, unavoidable, strict=True) if base > limit + 1e-9
+            ],
+        },
+    )
+
+
 def solve_recipe_data(
     recipe: dict,
     *,
@@ -1076,6 +1165,8 @@ def solve_recipe_data(
         result = _solve_mass_nnls(problem)
     elif problem.solver_config["solver_model"] == "hierarchical":
         result = _solve_hierarchical(problem)
+    elif problem.solver_config["solver_model"] == "precision":
+        result = _solve_precision(problem)
     else:
         result = _build_solve_result(problem, _select_solver_variant(problem, _VariantRunner(problem)))
     return _validate_solve_result(result)

@@ -1,7 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
+import os
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 from . import __version__
@@ -43,6 +48,26 @@ def _resolve_cli_paths(args: argparse.Namespace, parser: argparse.ArgumentParser
     return recipe_path, water_profile_path
 
 
+@contextmanager
+def _native_output_to_stderr() -> Iterator[None]:
+    """Keep messages printed by compiled solver libraries out of the JSON on stdout."""
+    sys.stdout.flush()
+    try:
+        saved = os.dup(1)
+        os.dup2(2, 1)
+    except OSError:
+        yield
+        return
+    try:
+        yield
+    finally:
+        # Compiled code buffers separately, so flush before restoring the descriptor.
+        with suppress(AttributeError, OSError):
+            (ctypes.cdll.ucrtbase if os.name == "nt" else ctypes.CDLL(None)).fflush(None)
+        os.dup2(saved, 1)
+        os.close(saved)
+
+
 def _write_result(result: dict, args: argparse.Namespace) -> None:
     text = json.dumps(result, indent=2 if args.pretty else None, ensure_ascii=False)
     print(text)
@@ -53,8 +78,6 @@ def _write_result(result: dict, args: argparse.Namespace) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    import sys
-
     args_list = list(argv) if argv is not None else sys.argv[1:]
 
     if args_list and args_list[0] == "solve":
@@ -72,11 +95,12 @@ def main(argv: list[str] | None = None) -> None:
         except (json.JSONDecodeError, ValueError) as exc:
             parser.error(str(exc))
         try:
-            result = solve_recipe(
-                recipe_path,
-                water_profile_path=water_profile_path,
-                solver_config_overrides=solver_config_overrides,
-            )
+            with _native_output_to_stderr():
+                result = solve_recipe(
+                    recipe_path,
+                    water_profile_path=water_profile_path,
+                    solver_config_overrides=solver_config_overrides,
+                )
         except (KeyError, ValueError) as exc:
             parser.error(str(exc))
     else:

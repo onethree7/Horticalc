@@ -59,7 +59,10 @@ Type: files; Name: "{group}\Horticalc.lnk"; Tasks: not startmenuicon
 Type: files; Name: "{autodesktop}\Horticalc.lnk"; Tasks: not desktopicon
 
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "\data\*,\recipes\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\data\molar_masses.yml"; DestDir: "{app}\data"; Flags: ignoreversion
+Source: "{#SourceDir}\data\*"; DestDir: "{app}\data"; Excludes: "\molar_masses.yml"; Tasks: not withoutfactorydata; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\recipes\*"; DestDir: "{app}\recipes"; Tasks: not withoutfactorydata; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Dirs]
 Name: "{app}\user"; Flags: uninsneveruninstall
@@ -67,6 +70,7 @@ Name: "{app}\user"; Flags: uninsneveruninstall
 [Tasks]
 Name: "startmenuicon"; Description: "Create a Start Menu shortcut"; GroupDescription: "Shortcuts:"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
+Name: "withoutfactorydata"; Description: "Install without factory data"; GroupDescription: "Application data:"; Flags: unchecked
 
 [Icons]
 Name: "{group}\Horticalc"; Filename: "{app}\Horticalc.exe"; WorkingDir: "{app}"; Tasks: startmenuicon

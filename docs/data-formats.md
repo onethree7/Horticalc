@@ -224,7 +224,7 @@ It also returns NPK metrics, Sluijsmann, batch liters, and RO-water proportion.
 The authoritative mapping is `CalcResult.to_dict()` in `src/horticalc/core.py`.
 
 Solver JSON returns the actual solver model, fertilizer doses,
-`objective_elements`, target and achieved concentrations, residuals, and
-priority audit data. `SolveResult.to_dict()` in `src/horticalc/solver.py` owns
+`objective_elements`, target and achieved concentrations, residuals, priority
+audit data, and model-specific `diagnostics`. `SolveResult.to_dict()` in `src/horticalc/solver.py` owns
 the authoritative mapping. The HTTP representations are available in generated
 OpenAPI as described in [HTTP API](api.md).

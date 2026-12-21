@@ -76,6 +76,10 @@ water concentration by `1 - osmosis_percent / 100`; RO water is modelled as
 `0 mg/L`. Accepted water keys are `ALLOWED_WATER_KEYS` in
 `src/horticalc/chemistry.py`.
 
+`CO3` is converted to its bicarbonate equivalent and added to `HCO3`. `CaCO3`
+(`mg/L`) and `KH` (`°dKH`) each state the total alkalinity, so either one
+replaces `HCO3` and `CO3`; a profile with both is rejected.
+
 ## Calculator recipes
 
 ```yaml

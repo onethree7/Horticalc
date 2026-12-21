@@ -163,7 +163,7 @@ export default {
   "water.profilePlaceholder": "p. ej. stadenburdenhard",
   "water.osmosisPercent": "Proporción de agua de ósmosis inversa (%)",
   "water.mmolToggle": "Entrada y visualización en mmol/L",
-  "water.helperHint": "CO3 / CaCO3 / °KH / S son auxiliares: cada entrada sobrescribe HCO3 o SO4.",
+  "water.helperHint": "CO3 / CaCO3 / °KH / S son auxiliares y se convierten al salir del campo: CO3 se suma a HCO3, CaCO3 o °KH lo sustituye y S sustituye a SO4.",
   "water.summaryTab": "Análisis del agua",
   "water.dissolvedIonsTab": "Iones disueltos",
   "water.rowWaterValues": "Composición del agua",

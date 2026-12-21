@@ -11,6 +11,7 @@ import { qs, qsa, syncSelectedOptionTitle } from "./dom.js";
 import { decimalInputValue, formatNumber, sidebarRatioRows } from "./formatting.js";
 import { createLatestRequestGate } from "../request_gate.js";
 import { storageGet, storageSet } from "./storage.js";
+import { resolveWaterHelpers } from "./water_helpers.js";
 
 export function createWaterController({ api, i18n, notifications, onChange }) {
   const waterTableBody = qs("#waterValuesTable tbody");
@@ -84,62 +85,23 @@ export function createWaterController({ api, i18n, notifications, onChange }) {
   const molToMg = (key, value) => convertWaterUnitValue(key, value, (amount, mass) => amount * mass);
   const unitLabelForKey = (key) => key === "KH" ? "°dKH" : waterUnit === "mol_l" ? "mmol/L" : "mg/L";
 
-function applyWaterHelpers(values) {
-  const updatedKeys = new Set();
-  if (!values || typeof values !== "object") {
-    return updatedKeys;
-  }
+const resolvedWaterValues = () => resolveWaterHelpers(waterValues, getMolarMass);
 
-  const mm = (key) => getMolarMass(key) || null;
-  const hco3FromCo3 = (mgPerL) => {
-    const mmCo3 = mm("CO3");
-    const mmHco3 = mm("HCO3");
-    return mgPerL && mmCo3 && mmHco3 ? (mgPerL * mmHco3) / (mmCo3 / 2) : 0;
-  };
-  const hco3FromCaco3 = (mgPerL) => {
-    const mmCaco3 = mm("CaCO3");
-    const mmHco3 = mm("HCO3");
-    return mgPerL && mmCaco3 && mmHco3 ? (mgPerL * mmHco3) / (mmCaco3 / 2) : 0;
-  };
-  const hco3FromKh = (dkh) => (dkh ? hco3FromCaco3(dkh * 17.848) : 0);
-  const so4FromS = (mgPerL) => {
-    const mmSo4 = mm("SO4");
-    const mmS = mm("S");
-    return mgPerL && mmSo4 && mmS ? (mgPerL * mmSo4) / mmS : 0;
-  };
-
-  const helperHco3 = hco3FromCo3(values.CO3) + hco3FromCaco3(values.CaCO3) + hco3FromKh(values.KH);
-  if (helperHco3 > 0) {
-    values.HCO3 = (Number(values.HCO3) || 0) + helperHco3;
-    values.CO3 = 0;
-    values.CaCO3 = 0;
-    values.KH = 0;
-    updatedKeys.add("HCO3");
-    updatedKeys.add("CO3");
-    updatedKeys.add("CaCO3");
-    updatedKeys.add("KH");
-  }
-
-  const so4Value = so4FromS(values.S || 0);
-  if (so4Value > 0) {
-    values.SO4 = (Number(values.SO4) || 0) + so4Value;
-    values.S = 0;
-    updatedKeys.add("SO4");
-    updatedKeys.add("S");
-  }
-
-  return updatedKeys;
-}
-
-function handleWaterValueInput(key, rawValue, { updateCurrent = false, invalidate = true } = {}) {
-  if (invalidate) waterProfileRequests.invalidate();
+function handleWaterValueInput(key, rawValue) {
+  waterProfileRequests.invalidate();
   const parsed = decimalInputValue(rawValue);
   waterValues[key] = waterUnit === "mol_l" ? molToMg(key, parsed) : parsed;
-  const updatedKeys = applyWaterHelpers(waterValues);
-  updatedKeys.forEach((updatedKey) => {
-    if (updateCurrent || updatedKey !== key) updateWaterInputValue(updatedKey);
-  });
   scheduleRecalculate();
+}
+
+// Helpers stay as typed until the field is left; intermediate digits must not reach HCO3 or SO4.
+function commitWaterValue(key) {
+  if (waterHelperKeys.has(key)) {
+    Object.assign(waterValues, resolvedWaterValues());
+    waterFieldDefinitions.forEach((field) => updateWaterInputValue(field.key));
+  } else {
+    updateWaterInputValue(key);
+  }
 }
 
 function renderWaterTable() {
@@ -166,15 +128,13 @@ function renderWaterTable() {
     input.addEventListener("input", (event) => {
       handleWaterValueInput(field.key, event.target.value);
     });
-    input.addEventListener("change", () => {
-      updateWaterInputValue(field.key);
-    });
+    input.addEventListener("change", () => commitWaterValue(field.key));
     input.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") {
         return;
       }
       event.preventDefault();
-      handleWaterValueInput(field.key, event.target.value, { updateCurrent: true, invalidate: false });
+      commitWaterValue(field.key);
     });
     valueCell.appendChild(input);
 
@@ -682,7 +642,7 @@ function applyWaterProfile(profile) {
   });
   // Augmented profiles contain equivalent P and PO4 values.
   if (profile.normalized_mg_per_l) waterValues.PO4 = 0;
-  applyWaterHelpers(waterValues);
+  Object.assign(waterValues, resolvedWaterValues());
 
   waterProfileNameInput.value = profile.name || "";
   osmosisPercentInput.value = profile.osmosis_percent ?? 0;
@@ -720,7 +680,7 @@ function renderWaterProfileOptions() {
   }
 
   function getPayload() {
-    return { ...waterValues };
+    return resolvedWaterValues();
   }
 
   function getSnapshot() {
@@ -728,7 +688,7 @@ function renderWaterProfileOptions() {
       water_profile_value: waterProfileSelect.value || "",
       osmosis_percent: decimalInputValue(osmosisPercentInput.value),
       water_unit: waterUnit,
-      water_values: { ...waterValues },
+      water_values: resolvedWaterValues(),
     };
   }
 
@@ -741,7 +701,7 @@ function renderWaterProfileOptions() {
     waterFieldDefinitions.forEach(({ key }) => {
       waterValues[key] = Number(snapshot.water_values?.[key]) || 0;
     });
-    applyWaterHelpers(waterValues);
+    Object.assign(waterValues, resolvedWaterValues());
     renderWaterTable();
   }
 

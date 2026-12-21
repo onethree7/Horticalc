@@ -94,6 +94,17 @@ async function assertWaterEditing(page) {
   await helper;
   await calculationReady(page);
   assert.equal(Number(await hardness.inputValue()), 0);
+  // Typed digit by digit, so intermediate values would show up in the total.
+  const bicarbonateInput = page.locator('[data-water-key="HCO3"]');
+  await bicarbonateInput.fill("120");
+  const carbonate = page.locator('[data-water-key="CO3"]');
+  await carbonate.fill("");
+  await carbonate.pressSequentially("15");
+  await carbonate.press("Enter");
+  await carbonate.blur();
+  await calculationReady(page);
+  const total = 120 + 2 * 15 * masses.HCO3 / masses.CO3;
+  assert.ok(Math.abs(Number(await bicarbonateInput.inputValue()) - total) < 0.1);
   const selected = await page.locator("#waterProfileSelect").inputValue();
   await page.locator("#languageSelect").selectOption("de");
   assert.equal(await page.locator("#waterProfileSelect").inputValue(), selected);

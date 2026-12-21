@@ -18,7 +18,6 @@ def _solve_result(*, grams: float = 1.0, achieved: float = 100.0) -> SolveResult
         objective_elements=["K"],
         ignored_elements=[],
         target_priorities={},
-        priority_stages=[],
         targets_mg_l={"K": 100.0},
         achieved_elements_mg_l={"K": achieved},
         errors_mg_l={"K": achieved - 100.0},
@@ -212,7 +211,7 @@ def test_water_profile_overshoot_remains_visible_in_errors() -> None:
     assert result.errors_percent["Ca"] == pytest.approx(100.0, abs=1e-12)
 
 
-@pytest.mark.parametrize("model", ["automatic", "mass_nnls", "hierarchical", "precision", "nnls_tuning"])
+@pytest.mark.parametrize("model", ["automatic", "precision", "nnls_tuning"])
 @pytest.mark.parametrize("urea_as_nh4", [False, True])
 @pytest.mark.parametrize("fixed_dose", [0.0, 0.02])
 def test_solver_urea_mode_matches_delivered_nitrogen_with_water_and_fixed_doses(
@@ -223,7 +222,6 @@ def test_solver_urea_mode_matches_delivered_nitrogen_with_water_and_fixed_doses(
     # One mmol/L of water ammonium supplies one mmol/L of elemental nitrogen.
     water_nitrogen = mm["N"]
     fertilizer_nitrogen = 46.0 + fixed_dose * 460.0
-    # Hierarchical stages retain optima within 1e-7 mg/L; allow twice that for the final LP.
     concentration_tolerance = 2e-7
     target_key = "N_NH4" if urea_as_nh4 else "N_UREA"
     result = solve_recipe_data(
@@ -252,7 +250,7 @@ def test_solver_urea_mode_matches_delivered_nitrogen_with_water_and_fixed_doses(
     )
 
 
-@pytest.mark.parametrize("model", ["automatic", "mass_nnls", "hierarchical", "precision", "nnls_tuning"])
+@pytest.mark.parametrize("model", ["automatic", "precision", "nnls_tuning"])
 def test_ammonium_mode_does_not_claim_to_supply_urea(model: str) -> None:
     result = solve_recipe_data(
         {
@@ -269,8 +267,6 @@ def test_ammonium_mode_does_not_claim_to_supply_urea(model: str) -> None:
 
     assert result.fertilizers == []
     assert result.errors_mg_l["N_UREA"] == -46
-    if model == "hierarchical":
-        assert result.priority_stages[0]["max_error_mg_per_l"] == pytest.approx(46)
 
 
 @pytest.mark.parametrize("include_zero, expected_dose", [(True, 0.5), (False, 1.0)])

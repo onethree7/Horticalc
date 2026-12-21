@@ -29,7 +29,6 @@ import { buildSolverPrintableText } from "./solver_printable.js";
 import {
   AUTOMATIC_MODEL,
   DEFAULT_TARGET_PRIORITY,
-  HIERARCHICAL_MODEL,
   NNLS_TUNING_MODEL,
   PRECISION_MODEL,
   normalizedPriority,
@@ -126,11 +125,8 @@ let mounted = false;
 let solverIgnoredElements = new Set();
 let solverConcentrationLimits = {};
 
-const MASS_MODEL = "mass_nnls";
 const MODEL_HINTS = {
   [AUTOMATIC_MODEL]: "solver.modelAutomaticHint",
-  [HIERARCHICAL_MODEL]: "solver.modelHierarchicalHint",
-  [MASS_MODEL]: "solver.modelMassHint",
   [NNLS_TUNING_MODEL]: "solver.modelNnlsTuningHint",
   [PRECISION_MODEL]: "solver.modelPrecisionHint",
 };
@@ -187,7 +183,7 @@ function persistSolverConfig(config = buildCurrentSolverConfig()) {
 }
 
 function syncSolverModelControls() {
-  const model = solverConfigControls.solver_model?.value || MASS_MODEL;
+  const model = solverConfigControls.solver_model?.value || NNLS_TUNING_MODEL;
   const tuningEnabled = model === NNLS_TUNING_MODEL;
   const precisionEnabled = model === PRECISION_MODEL;
   Object.entries(solverConfigControls).forEach(([key, input]) => {
@@ -199,14 +195,11 @@ function syncSolverModelControls() {
     if (input) input.disabled = !precisionEnabled;
   });
   if (solverMassModelHint) {
-    const hintKey = MODEL_HINTS[model] || MODEL_HINTS[MASS_MODEL];
+    const hintKey = MODEL_HINTS[model] || MODEL_HINTS[NNLS_TUNING_MODEL];
     solverMassModelHint.dataset.i18n = hintKey;
     solverMassModelHint.textContent = t(hintKey);
   }
   if (solverPriorityLegend) {
-    const legendKey = precisionEnabled ? "solver.priority.legendPrecision" : "solver.priority.legend";
-    solverPriorityLegend.dataset.i18n = legendKey;
-    solverPriorityLegend.textContent = t(legendKey);
     solverPriorityLegend.classList.toggle("is-hidden", !usesTargetPriorities(model));
   }
 }
@@ -309,7 +302,7 @@ function renderSolverTargetsTable() {
         ? t("solver.reportOnlyHint")
         : priorityEnabled
           ? t(`solver.priority.${direction}Hint`, { element: field.label })
-          : t("solver.priority.selectHierarchicalHint");
+          : t("solver.priority.selectPrecisionHint");
       select.addEventListener("change", () => {
         solverIgnoredElements.delete(field.key);
         solverTargetPriorities[field.key][direction] = normalizedPriority(select.value);

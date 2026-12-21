@@ -10,7 +10,17 @@ from typing import Any
 from .chemistry import ALLOWED_TARGET_KEYS, N_FORM_KEYS
 
 NITROGEN_OBJECTIVE_MODES = ("as_targets", "n_total_only", "n_forms_only")
-SOLVER_MODELS = ("automatic", "mass_nnls", "hierarchical", "precision", "nnls_tuning")
+SOLVER_MODELS = ("automatic", "precision", "nnls_tuning")
+# Saved setups may still name a removed model. Each maps to its closest
+# successor with the objective selection the removed model had hard-coded.
+RETIRED_SOLVER_MODELS: dict[str, dict[str, Any]] = {
+    "hierarchical": {"solver_model": "precision", "nitrogen_objective_mode": "n_total_only"},
+    "mass_nnls": {
+        "solver_model": "nnls_tuning",
+        "nitrogen_objective_mode": "n_total_only",
+        "s_objective_enabled": True,
+    },
+}
 TARGET_PRIORITY_DIRECTIONS = ("under", "over")
 MIN_TARGET_PRIORITY = 0
 MAX_TARGET_PRIORITY = 4
@@ -211,6 +221,13 @@ def _coerce_solver_config_value(key: str, value: Any) -> Any:
     return value
 
 
+def migrate_solver_config(values: Mapping[str, Any]) -> dict[str, Any]:
+    """Replace a removed solver model; every other setting stays as saved."""
+    model = values.get("solver_model")
+    successor = RETIRED_SOLVER_MODELS.get(model) if isinstance(model, str) else None
+    return {**values, **(successor or {})}
+
+
 def validate_solver_config(
     values: Mapping[str, Any] | None,
     *,
@@ -222,7 +239,7 @@ def validate_solver_config(
         raise ValueError("solver_config must be an object")
 
     validated: dict[str, Any] = {}
-    for key, value in values.items():
+    for key, value in migrate_solver_config(values).items():
         if not isinstance(key, str) or key not in SOLVER_CONFIG_TYPES:
             raise ValueError(f"Unknown solver config key: {key}")
         definition = SOLVER_CONFIG_BY_KEY[key]

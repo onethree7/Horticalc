@@ -188,7 +188,7 @@ targets_mg_per_l:
   P: 30
   K: 180
 solver_config:
-  solver_model: hierarchical
+  solver_model: precision
   target_priorities:
     N_total: {under: 1, over: 1}
 ```

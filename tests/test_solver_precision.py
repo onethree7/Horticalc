@@ -157,7 +157,8 @@ def test_priorities_weigh_targets_and_zero_reports_only() -> None:
     ignored = _solve(targets, ferts, config={"target_priorities": {"K": {"under": 0, "over": 0}}})
 
     assert nitrogen.errors_percent["N_total"] == pytest.approx(0.0, abs=1e-4)
-    assert potassium.errors_percent["K"] == pytest.approx(0.0, abs=1e-4)
+    # A hit is enough: inside the tolerance the solver still helps the lower priority.
+    assert abs(potassium.errors_percent["K"]) <= 1.0 + 1e-4
     assert ignored.objective_elements == ["N_total"]
 
 
@@ -165,3 +166,27 @@ def test_priorities_weigh_targets_and_zero_reports_only() -> None:
 def test_invalid_concentration_limits_are_rejected(value: object) -> None:
     with pytest.raises(ValueError, match="concentration_limits"):
         _solve({"K": 1.0}, [_fertilizer("K", {"K2O": 0.5})], config={"concentration_limits": value})
+
+
+def test_nitrogen_leads_by_default_and_yields_to_one_priority_step() -> None:
+    ferts = [_fertilizer("Coupled", {"NO3": 0.1, "CaO": 0.168, "MgO": 0.0995})]
+    targets = {"N_total": 100.0, "Ca": 100.0, "Mg": 50.0}
+    default = _solve(targets, ferts)
+    preferred = _solve(targets, ferts, config={"target_priorities": {"Ca": {"under": 2, "over": 2}}})
+    flexible = _solve(
+        {"N_total": 100.0, "Ca": 100.0}, ferts, config={"target_priorities": {"N_total": {"under": 4, "over": 4}}}
+    )
+
+    # Calcium and magnesium agree on a smaller dose, yet nitrogen decides.
+    assert default.errors_percent["N_total"] == pytest.approx(0.0, abs=1e-4)
+    assert abs(preferred.errors_percent["Ca"]) <= 1.0 + 1e-4
+    assert abs(flexible.errors_percent["Ca"]) <= 1.0 + 1e-4
+
+
+def test_precision_rejects_report_only_configuration_for_every_target() -> None:
+    with pytest.raises(ValueError, match="all active targets are ignored"):
+        _solve(
+            {"N_total": 100.0},
+            [_fertilizer("N", {"NO3": 0.1})],
+            config={"target_priorities": {"N_total": {"under": 0, "over": 0}}},
+        )

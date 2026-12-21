@@ -275,8 +275,8 @@ async function assertProfileLoadIdentity(page, getPreferences) {
   await page.locator('[data-shell-view="solver"]').click();
   await page.locator("#includeSolverSetup").check();
   const solutions = await (await page.request.get("/nutrient-solutions")).json();
-  const first = solutions.find(({ name }) => name === "Ignored objectives mass_nnls").filename;
-  const second = solutions.find(({ name }) => name === "Ignored objectives hierarchical").filename;
+  const first = solutions.find(({ name }) => name === "Ignored objectives automatic").filename;
+  const second = solutions.find(({ name }) => name === "Ignored objectives precision").filename;
   const beforeTarget = await page.locator("#solverTargetsTable tbody input").first().inputValue();
   const beforeSolutionName = await page.locator("#profileName").inputValue();
   const startSolution = async () => {
@@ -404,10 +404,10 @@ async function assertHistoryDialogRequests(page) {
 }
 
 async function assertIgnoredObjectives(page, setConfig) {
-  setConfig({ solver_model: "mass_nnls", ignored_elements: ["Cu"] });
+  setConfig({ solver_model: "precision", ignored_elements: ["Cu"] });
   await page.reload();
   await page.locator('#apiStatus[data-state="ready"]').waitFor();
-  for (const model of ["mass_nnls", "nnls_tuning", "automatic", "precision", "hierarchical"]) {
+  for (const model of ["nnls_tuning", "automatic", "precision"]) {
     await page.locator('[data-shell-view="solver"]').click();
     await page.locator("#solverMode details.solver-advanced-config").evaluate((details) => { details.open = true; });
     await page.locator("#solverAutoApply").uncheck();
@@ -450,9 +450,9 @@ async function assertIgnoredObjectives(page, setConfig) {
   await page.locator("#solverConfigResetDefaults").click();
   assert.deepEqual((await (await reset).json()).solver_config, {});
   await page.locator("#includeSolverSetup").check();
-  await page.locator("#profileSelect").selectOption({ label: "Ignored objectives mass_nnls" });
+  await page.locator("#profileSelect").selectOption({ label: "Ignored objectives automatic" });
   await page.locator("#loadProfile").click();
-  await page.waitForFunction(() => document.querySelector("#solverConfigModel").value === "mass_nnls");
+  await page.waitForFunction(() => document.querySelector("#solverConfigModel").value === "automatic");
   const solved = page.waitForResponse((response) => response.url().endsWith("/solve"));
   await page.locator("#solveBtn").click();
   const response = await solved;

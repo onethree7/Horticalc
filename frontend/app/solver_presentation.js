@@ -1,8 +1,14 @@
-export const HIERARCHICAL_MODEL = "hierarchical";
 export const AUTOMATIC_MODEL = "automatic";
 export const PRECISION_MODEL = "precision";
 export const NNLS_TUNING_MODEL = "nnls_tuning";
-const PRIORITY_MODELS = new Set([HIERARCHICAL_MODEL, PRECISION_MODEL]);
+const MODEL_LABELS = new Map([
+  [AUTOMATIC_MODEL, "solver.model.automatic"],
+  [PRECISION_MODEL, "solver.model.precision"],
+  [NNLS_TUNING_MODEL, "solver.model.nnlsTuning"],
+  // Removed models still appear in saved Solver runs.
+  ["hierarchical", "solver.model.hierarchical"],
+  ["mass_nnls", "solver.model.massNnls"],
+]);
 export const DEFAULT_TARGET_PRIORITY = 3;
 
 export function normalizedPriority(value, fallback = DEFAULT_TARGET_PRIORITY) {
@@ -11,14 +17,11 @@ export function normalizedPriority(value, fallback = DEFAULT_TARGET_PRIORITY) {
 }
 
 export function usesTargetPriorities(model) {
-  return PRIORITY_MODELS.has(model);
+  return model === PRECISION_MODEL;
 }
 
 export function solverModelLabel(model, t) {
-  if (model === AUTOMATIC_MODEL) return t("solver.model.automatic");
-  if (model === PRECISION_MODEL) return t("solver.model.precision");
-  if (model === HIERARCHICAL_MODEL) return t("solver.model.hierarchical");
-  return model === NNLS_TUNING_MODEL ? t("solver.model.nnlsTuning") : t("solver.model.massNnls");
+  return MODEL_LABELS.has(model) ? t(MODEL_LABELS.get(model)) : String(model || "");
 }
 
 export function solverDiagnosticsSummary(data, t) {

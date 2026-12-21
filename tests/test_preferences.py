@@ -90,7 +90,7 @@ def test_preferences_merge_typed_workspace_defaults(api_client: TestClient, monk
             "default_liters": 100,
             "last_water_profile": "tap.yml",
             "solver_config": {
-                "solver_model": "hierarchical",
+                "solver_model": "precision",
                 "relative_weighting": True,
                 "overshoot_penalty": 1.2,
                 "target_priorities": {
@@ -108,7 +108,7 @@ def test_preferences_merge_typed_workspace_defaults(api_client: TestClient, monk
         "default_liters": 100.0,
         "last_water_profile": "tap.yml",
         "solver_config": {
-            "solver_model": "hierarchical",
+            "solver_model": "precision",
             "relative_weighting": True,
             "overshoot_penalty": 1.2,
             "target_priorities": {

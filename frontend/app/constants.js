@@ -86,7 +86,7 @@ export const FALLBACK_SOLVER_CONFIG_DEFINITIONS = [
     key: "solver_model",
     type: "string",
     defaultValue: "nnls_tuning",
-    choices: ["automatic", "precision", "mass_nnls", "hierarchical", "nnls_tuning"],
+    choices: ["automatic", "precision", "nnls_tuning"],
   },
   { key: "relative_weighting", type: "boolean", defaultValue: false },
   { key: "nitrogen_objective_mode", type: "string", defaultValue: "n_total_only" },

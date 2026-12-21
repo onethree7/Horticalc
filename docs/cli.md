@@ -47,7 +47,7 @@ Override simple settings with their generated flags or any setting with a
 repeatable `--solver-config KEY=VALUE` argument:
 
 ```bash
-python -m horticalc solve user/recipes/example.yml --solver-model hierarchical --solver-config 'target_priorities={"N_total":{"under":1,"over":1}}' --pretty
+python -m horticalc solve user/recipes/example.yml --solver-model precision --solver-config 'target_priorities={"N_total":{"under":1,"over":1}}' --pretty
 ```
 
 `--solver-config-json JSON` merges a complete JSON object before explicit

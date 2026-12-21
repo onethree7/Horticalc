@@ -26,7 +26,7 @@ def _solve(targets: dict[str, float], allowed: list[str], config: dict | None = 
     )
 
 
-@pytest.mark.parametrize("model", ["automatic", "nnls_tuning", "mass_nnls", "hierarchical", "precision"])
+@pytest.mark.parametrize("model", ["automatic", "nnls_tuning", "precision"])
 def test_nitrogen_forms_stay_targets_when_total_nitrogen_is_missing(model: str) -> None:
     result = _solve(
         {"N_total": 0.0, "N_NO3": 42.0, "Ca": 60.0},

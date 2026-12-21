@@ -32,7 +32,6 @@ from .data_io import (
 )
 from .paths import resolve_water_profile_name
 from .precision_solver import solve_precision
-from .priority_solver import solve_hierarchical_priorities
 from .solver_config import (
     DEFAULT_TARGET_PRIORITY,
     NITROGEN_OBJECTIVE_MODES,
@@ -49,6 +48,9 @@ SOLVER_OUTPUT_DOSE_EPSILON = 1e-10
 NON_TUNING_CONFIG_KEYS = {"target_priorities", "hit_tolerance_percent", "dose_step", "concentration_limits"}
 PORTFOLIO_SCORE_DECIMALS = 3
 PRECISION_MACRO_WEIGHT = 3.0
+# Nitrogen comes with many macronutrient salts, so an equal weight would sacrifice it first.
+# Below 9, so that one step of user priority still outranks this default.
+PRECISION_NITROGEN_WEIGHT = 8.0
 PRECISION_PRIORITY_WEIGHTS = {0: 0.0, 1: 9.0, 2: 3.0, 3: 1.0, 4: 1.0 / 3.0}
 # Keeps a direction with priority 0 from running away while the other direction is active.
 PRECISION_REPORT_ONLY_WEIGHT = 0.01
@@ -62,7 +64,6 @@ class SolveResult:
     objective_elements: List[str]
     ignored_elements: List[str]
     target_priorities: Dict[str, Dict[str, int]]
-    priority_stages: List[Dict[str, int | float]]
     targets_mg_l: Dict[str, float]
     achieved_elements_mg_l: Dict[str, float]
     errors_mg_l: Dict[str, float]
@@ -77,7 +78,6 @@ class SolveResult:
             "objective_elements": self.objective_elements,
             "ignored_elements": self.ignored_elements,
             "target_priorities": self.target_priorities,
-            "priority_stages": self.priority_stages,
             "targets_mg_per_l": self.targets_mg_l,
             "achieved_elements_mg_per_l": self.achieved_elements_mg_l,
             "errors_mg_per_l": self.errors_mg_l,
@@ -818,25 +818,21 @@ def _prepare_solve_problem(
 
     targets = _normalize_targets(recipe.get("targets") or recipe.get("targets_mg_per_l") or {})
     solver_config = resolve_solver_config(recipe.get("solver_config"))
-    mass_model_enabled = solver_config["solver_model"] == "mass_nnls"
-    hierarchical_model_enabled = solver_config["solver_model"] == "hierarchical"
     precision_model_enabled = solver_config["solver_model"] == "precision"
-    priority_model_enabled = hierarchical_model_enabled or precision_model_enabled
     automatic_model_enabled = solver_config["solver_model"] == "automatic"
-    fixed_objectives = mass_model_enabled or hierarchical_model_enabled or automatic_model_enabled
-    nitrogen_mode = "n_total_only" if fixed_objectives else solver_config["nitrogen_objective_mode"]
+    nitrogen_mode = "n_total_only" if automatic_model_enabled else solver_config["nitrogen_objective_mode"]
     if nitrogen_mode == "n_total_only" and targets.get("N_total", 0.0) <= 0.0:
         # Without a total, dropping the nitrogen forms would leave nitrogen uncontrolled.
         nitrogen_mode = "as_targets"
     objective_keys = _objective_keys(
         targets,
         nitrogen_objective_mode=nitrogen_mode,
-        s_objective_enabled=fixed_objectives or precision_model_enabled or solver_config["s_objective_enabled"],
+        s_objective_enabled=automatic_model_enabled or precision_model_enabled or solver_config["s_objective_enabled"],
     )
     configured_ignored_elements = list(solver_config["ignored_elements"])
     ignored_element_set = set(configured_ignored_elements)
     target_priorities: dict[str, dict[str, int]] = {}
-    if priority_model_enabled:
+    if precision_model_enabled:
         configured_priorities = solver_config["target_priorities"]
         active_objective_keys: list[str] = []
         ignored_elements: list[str] = []
@@ -993,7 +989,6 @@ def _build_solve_result(
     problem: _PreparedProblem,
     variant_result: _VariantResult,
     *,
-    priority_stages: List[Dict[str, int | float]] | None = None,
     diagnostics: Dict[str, Any] | None = None,
 ) -> SolveResult:
     fertilizers_out, achieved_elements = variant_result
@@ -1012,7 +1007,6 @@ def _build_solve_result(
         objective_elements=problem.objective_keys,
         ignored_elements=problem.ignored_elements,
         target_priorities=problem.target_priorities,
-        priority_stages=priority_stages or [],
         targets_mg_l=problem.targets,
         achieved_elements_mg_l=achieved_elements,
         errors_mg_l=errors_mg_l,
@@ -1028,8 +1022,6 @@ def _validate_solve_result(result: SolveResult) -> SolveResult:
         *result.errors_mg_l.values(),
     )
     model_label = {
-        "mass_nnls": "Mass NNLS",
-        "hierarchical": "Hierarchical solver",
         "precision": "Precision solver",
         "automatic": "Automatic solver",
         "nnls_tuning": "NNLS + tuning solver",
@@ -1041,52 +1033,13 @@ def _validate_solve_result(result: SolveResult) -> SolveResult:
     return result
 
 
-def _solve_mass_nnls(problem: _PreparedProblem) -> SolveResult:
-    """Minimize the unweighted squared elemental error in canonical mg/L."""
-    return _build_solve_result(problem, _VariantRunner(problem).solve((False, False, False)))
-
-
-def _solve_hierarchical(problem: _PreparedProblem) -> SolveResult:
-    variable_matrix = problem.matrix[:, problem.variable_mask]
-    variable_upper_bounds = problem.upper_bounds[problem.variable_mask]
-    remaining_targets = problem.remaining_targets - problem.matrix @ problem.fixed_weights
-    variable_fertilizers = [
-        fertilizer for fertilizer, variable in zip(problem.allowed, problem.variable_mask, strict=True) if variable
-    ]
-    priority_result = solve_hierarchical_priorities(
-        variable_matrix,
-        remaining_targets,
-        variable_upper_bounds,
-        [
-            (
-                problem.target_priorities[key]["under"],
-                problem.target_priorities[key]["over"],
-            )
-            for key in problem.objective_keys
-        ],
-        np.asarray([float(fertilizer.weight_factor or 1.0) for fertilizer in variable_fertilizers], dtype=float),
-    )
-    weights = problem.fixed_weights.copy()
-    weights[problem.variable_mask] += priority_result.doses
-    variant_result = _VariantRunner(problem)._build_solution_for_weights(weights)
-    return _build_solve_result(
-        problem,
-        variant_result,
-        priority_stages=[
-            {
-                "priority": stage.priority,
-                "max_error_mg_per_l": stage.max_error_mg_per_l,
-                "total_error_mg_per_l": stage.total_error_mg_per_l,
-            }
-            for stage in priority_result.stages
-        ],
-    )
-
-
 def _precision_weights(problem: _PreparedProblem) -> list[tuple[float, float]]:
     weights = []
     for key in problem.objective_keys:
-        base = PRECISION_MACRO_WEIGHT if key in MACRO_TARGET_KEYS else 1.0
+        if key == "N_total" or key in N_FORM_KEYS:
+            base = PRECISION_NITROGEN_WEIGHT
+        else:
+            base = PRECISION_MACRO_WEIGHT if key in MACRO_TARGET_KEYS else 1.0
         priorities = problem.target_priorities[key]
         under, over = (PRECISION_PRIORITY_WEIGHTS[priorities[direction]] for direction in ("under", "over"))
         weights.append((base * (under or PRECISION_REPORT_ONLY_WEIGHT), base * (over or PRECISION_REPORT_ONLY_WEIGHT)))
@@ -1176,11 +1129,7 @@ def solve_recipe_data(
         water_profile_data=water_profile_data,
         water_profile_path=water_profile_path,
     )
-    if problem.solver_config["solver_model"] == "mass_nnls":
-        result = _solve_mass_nnls(problem)
-    elif problem.solver_config["solver_model"] == "hierarchical":
-        result = _solve_hierarchical(problem)
-    elif problem.solver_config["solver_model"] == "precision":
+    if problem.solver_config["solver_model"] == "precision":
         result = _solve_precision(problem)
     elif problem.solver_config["solver_model"] == "automatic":
         result = _solve_automatic(problem)

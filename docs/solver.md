@@ -3,8 +3,7 @@
 The Solver chooses non-negative fertilizer doses for elemental concentration
 targets. Its standard optimization is non-negative least squares (NNLS). The
 implementation is split between `src/horticalc/solver.py`, the configuration
-contract in `src/horticalc/solver_config.py`, the staged linear program in
-`src/horticalc/priority_solver.py`, the exact target matching in
+contract in `src/horticalc/solver_config.py`, the exact target matching in
 `src/horticalc/precision_solver.py`, and the balanced model in
 `src/horticalc/automatic_solver.py`.
 
@@ -46,14 +45,14 @@ affected a solve.
   `s_objective_enabled=true`; the experimental models include a non-zero
   elemental `S` target.
 - Targets with priority `0` in both directions are report-only in the
-  hierarchical and precision models.
+  precision model.
 
 Urea mode applies to both optimization coefficients and reported results. With
 `urea_as_nh4=true`, fertilizer urea contributes to `N_NH4` instead of `N_UREA`;
 its contribution to total nitrogen is unchanged.
 
 `ignored_elements` remains part of accepted persisted/API data and survives GUI
-load/save cycles for every model. The models with priorities display each listed
+load/save cycles for every model. The precision model displays each listed
 element at priority `0` in both directions. Editing either priority replaces
 that element's ignore entry with the selected directional priorities.
 
@@ -117,11 +116,20 @@ first minimizes the relative error alone, uses that cost to bound every
 residual, solves the exact problem with SciPy HiGHS, and finally selects the
 lowest effective product mass among equal solutions.
 
-The weight `w_i` is `3` for nitrogen, P, K, Ca, Mg, and S and `1` for other
-elements, multiplied by the directional priority: `9` for priority `1`, `3` for
-`2`, `1` for `3`, and `1/3` for `4`. Unlike the hierarchical model, priorities
-are trade-offs, not strict stages. A direction at priority `0` keeps a weight
-of `0.01` while the opposite direction is active.
+The weight `w_i` is `8` for nitrogen, `3` for P, K, Ca, Mg, and S, and `1` for
+other elements, multiplied by a factor per direction:
+
+| Priority | Meaning | Factor |
+| ---: | --- | ---: |
+| `1` | Must | `9` |
+| `2` | Important | `3` |
+| `3` | Normal; default | `1` |
+| `4` | Flexible | `1/3` |
+| `0` | Report only | `0.01` while the opposite direction is active |
+
+Nitrogen leads because many macronutrient salts contain it; an equal weight
+would sacrifice it first. A macronutrient one priority step above nitrogen still
+outweighs it. Priorities are trade-offs, not strict stages.
 
 | Key | Meaning |
 | --- | --- |
@@ -140,43 +148,15 @@ when the remaining gap between the cost and its lower bound is negligible.
 Rounded doses are usually not proven because the bound belongs to unrounded
 doses.
 
-## Mass NNLS (experimental)
+## Removed models
 
-`mass_nnls` minimizes unweighted squared residuals in elemental `mg/L`:
-
-```text
-minimize Σ(achieved_mg_per_l - target_mg_per_l)²
-subject to fertilizer dose >= 0 and product dose limits
-```
-
-It does not apply relative weighting, IRLS, the nitrogen governor, or singleton
-passes. Because the objective uses raw mass concentration, a residual of
-`30 mg/L` contributes 10,000 times as much squared error as `0.3 mg/L`.
-
-## Prioritized targets (experimental)
-
-`hierarchical` uses SciPy HiGHS to solve directional priorities as a staged
-linear program:
-
-```text
-achieved + under - over = target
-```
-
-Each target has separate under- and over-priorities:
-
-| Priority | Meaning |
-| ---: | --- |
-| `1` | Must; solved first |
-| `2` | Important |
-| `3` | Normal; default |
-| `4` | Flexible; solved last |
-| `0` | Report only |
-
-For each populated tier, the Solver first minimizes its largest directional
-residual, then its total residual. Those optima become constraints for later
-tiers, so a lower-priority improvement cannot worsen an earlier tier. A final
-effective-product-mass minimization breaks equivalent ties. `priority_stages`
-reports each retained tier optimum.
+Mass balance (`mass_nnls`) and staged priorities (`hierarchical`) no longer
+exist. Saved recipes, target profiles, preferences, and Solver runs that name
+them keep working: `hierarchical` becomes `precision` with the same
+priorities, and `mass_nnls` becomes `nnls_tuning` with total nitrogen and `S` as
+objectives. The mapping is in `RETIRED_SOLVER_MODELS` in
+`src/horticalc/solver_config.py`. Results in the Solver history still name the
+model that calculated them.
 
 ## Configuration and output
 
@@ -189,9 +169,9 @@ choices, and values outside declared bounds are rejected.
 
 Every result identifies `solver_model`, proposed fertilizers,
 `objective_elements`, targets, achieved concentrations, and residuals.
-Hierarchical and precision results also return resolved `target_priorities`.
-Hierarchical results add `priority_stages`, precision results `diagnostics`. See [Data formats](data-formats.md#results) for the ownership
-of the exact output mapping.
+Precision results also return resolved `target_priorities` and `diagnostics`.
+See [Data formats](data-formats.md#results) for the ownership of the exact
+output mapping.
 
 ## Compare models
 

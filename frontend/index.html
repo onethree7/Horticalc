@@ -539,12 +539,10 @@
               <select id="solverConfigModel">
                 <option value="automatic" data-i18n="solver.model.automatic">Automatic (balanced, experimental)</option>
                 <option value="precision" data-i18n="solver.model.precision">Precision (most targets hit, experimental)</option>
-                <option value="mass_nnls" data-i18n="solver.model.massNnls">Mass balance (mg/L², experimental)</option>
-                <option value="hierarchical" data-i18n="solver.model.hierarchical">Prioritized targets (experimental)</option>
                 <option value="nnls_tuning" data-i18n="solver.model.nnlsTuning">NNLS + tuning (standard)</option>
               </select>
             </label>
-            <p class="hint" id="solverMassModelHint" data-i18n="solver.modelMassHint">Experimental. Mass balance minimizes the sum of squared deviations in mg/L. It always includes N-total and sulfur.</p>
+            <p class="hint" id="solverMassModelHint" data-i18n="solver.modelNnlsTuningHint">Standard model. NNLS with optional relative-weighting, singleton, and IRLS tuning.</p>
           </div>
           <div class="solver-workbench">
             <div class="solver-results solver-comparison-grid">
@@ -554,7 +552,7 @@
                   <button id="solverTargetScaleDown" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleDown" data-i18n-title="aria.scaleDown">-</button>
                   <button id="solverTargetScaleUp" class="btn btn--outline btn--icon icon-button" type="button" data-i18n-aria-label="aria.scaleUp" data-i18n-title="aria.scaleUp">+</button>
                   <span class="inline-hint"><span data-i18n="calculator.scale">Scaling</span> <span id="solverTargetScaleValue">1.00x</span></span>
-                  <span class="inline-hint is-hidden" id="solverPriorityLegend" data-i18n="solver.priority.legend">Priority 1 is solved first. Lower levels may not worsen a completed higher level. 0 only reports the result.</span>
+                  <span class="inline-hint is-hidden" id="solverPriorityLegend" data-i18n="solver.priority.legend">Priorities weigh each deviation: 1 counts most, 4 least. 0 only reports.</span>
                 </div>
                 <div class="table-wrap solver-target-wrap">
                   <table class="grid grid--form" id="solverTargetsTable">

@@ -7,8 +7,7 @@ Python calculation core. The runtime has five boundaries:
 2. same-origin FastAPI application in `api/app.py`;
 3. calculation and data services in `src/horticalc/`;
 4. Solver implementations in `src/horticalc/solver.py`,
-   `src/horticalc/priority_solver.py`, `src/horticalc/precision_solver.py`, and
-   `src/horticalc/automatic_solver.py`;
+   `src/horticalc/precision_solver.py`, and `src/horticalc/automatic_solver.py`;
 5. desktop launcher and packaging in `src/horticalc/launcher.py` and
    `scripts/packaging/`.
 

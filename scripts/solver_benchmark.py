@@ -32,8 +32,6 @@ MODEL_CONFIGS: dict[str, dict[str, Any]] = {
     "nnls_tuning_shipped": {"solver_model": "nnls_tuning"},
     "nnls_tuning": {"solver_model": "nnls_tuning", "s_objective_enabled": True},
     "nnls_relative": {"solver_model": "nnls_tuning", "s_objective_enabled": True, "relative_weighting": True},
-    "mass_nnls": {"solver_model": "mass_nnls"},
-    "hierarchical": {"solver_model": "hierarchical"},
     "precision": {"solver_model": "precision"},
     "automatic": {"solver_model": "automatic"},
 }
@@ -163,7 +161,7 @@ def _linear_system(setup: dict[str, Any], fertilizers: dict[str, Any], molar_mas
     from horticalc.solver import _prepare_solve_problem
 
     problem = _prepare_solve_problem(
-        {**setup, "solver_config": {"solver_model": "mass_nnls"}},
+        {**setup, "solver_config": {"solver_model": "automatic"}},
         ferts=fertilizers,
         mm=molar_masses,
         water_profile_data=setup["water_profile"],

@@ -95,7 +95,7 @@ curl -s http://127.0.0.1:8000/solve \
     "fertilizers_allowed": ["Yara Tera CALCINIT"],
     "fixed_grams": {},
     "urea_as_nh4": false,
-    "solver_config": {"solver_model": "nnls_tuning"}
+    "solver_config": {"solver_model": "automatic"}
   }'
 ```
 
@@ -109,7 +109,7 @@ $body = @{
   fertilizers_allowed = @("Yara Tera CALCINIT")
   fixed_grams = @{}
   urea_as_nh4 = $false
-  solver_config = @{solver_model = "nnls_tuning"}
+  solver_config = @{solver_model = "automatic"}
 } | ConvertTo-Json -Depth 5
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/solve `
   -ContentType "application/json" -Body $body

@@ -147,9 +147,8 @@ Use **Solver** when nutrient targets are known but fertilizer doses are not.
 5. Select **Calculate** and compare target, achieved, and difference values.
 6. Apply the result to Calculator or save it as a fertilizer recipe.
 
-`NNLS + tuning (standard)` is the default model. **Automatic** and
-**Precision** are experimental. Automatic needs no further settings. Precision
-uses the priorities next to each target and can also respect maximum Cl, Na, and
+**Automatic** is the default model and needs no further settings. **NNLS +
+tuning** offers manual tuning. **Precision** is experimental: it uses the priorities next to each target and can also respect maximum Cl, Na, and
 NH4-N concentrations and the step of your scale under **Advanced**. Their
 mathematical behavior is described in [Solver](solver.md).
 

@@ -45,7 +45,13 @@ S_TARGETS = {"S"}
 DEFAULT_SOLVER_CONFIG = dict(SOLVER_CONFIG_DEFAULTS)
 SOLVER_OUTPUT_DOSE_EPSILON = 1e-10
 # Settings of other models must not switch off the default candidate comparison.
-NON_TUNING_CONFIG_KEYS = {"target_priorities", "hit_tolerance_percent", "dose_step", "concentration_limits"}
+NON_TUNING_CONFIG_KEYS = {
+    "solver_model",
+    "target_priorities",
+    "hit_tolerance_percent",
+    "dose_step",
+    "concentration_limits",
+}
 PORTFOLIO_SCORE_DECIMALS = 3
 PRECISION_MACRO_WEIGHT = 3.0
 # Nitrogen comes with many macronutrient salts, so an equal weight would sacrifice it first.

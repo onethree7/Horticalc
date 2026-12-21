@@ -1,8 +1,8 @@
 # Solver
 
 The Solver chooses non-negative fertilizer doses for elemental concentration
-targets. Its standard optimization is non-negative least squares (NNLS). The
-implementation is split between `src/horticalc/solver.py`, the configuration
+targets. The default model needs no settings; two others offer priorities or
+manual tuning. The implementation is split between `src/horticalc/solver.py`, the configuration
 contract in `src/horticalc/solver_config.py`, the exact target matching in
 `src/horticalc/precision_solver.py`, and the balanced model in
 `src/horticalc/automatic_solver.py`.
@@ -41,9 +41,8 @@ affected a solve.
   only, or individual nitrogen forms only. The default is `n_total_only`.
   Without a positive total nitrogen target, that mode uses the provided
   nitrogen forms.
-- For the standard model, `S` is report-only unless
-  `s_objective_enabled=true`; the experimental models include a non-zero
-  elemental `S` target.
+- For `nnls_tuning`, `S` is report-only unless `s_objective_enabled=true`; the
+  other models include a non-zero elemental `S` target.
 - Targets with priority `0` in both directions are report-only in the
   precision model.
 
@@ -56,32 +55,9 @@ load/save cycles for every model. The precision model displays each listed
 element at priority `0` in both directions. Editing either priority replaces
 that element's ignore entry with the selected directional priorities.
 
-## NNLS + tuning
+## Automatic
 
-`nnls_tuning` is the production default. Rows of the matrix are objective
-elements, columns are allowed fertilizers, and each value is the contribution
-in `mg/L` per canonical dose:
-
-```text
-minimize ||A x - b||₂
-subject to 0 <= x <= per-product dose limit
-```
-
-The standard path can apply relative weighting, iterative reweighted least
-squares (IRLS) overshoot penalties, an optional nitrogen-total governor, and
-dominant-supplier correction passes. These controls affect only `nnls_tuning`.
-
-Candidate comparisons include explicit zero nitrogen-form objectives. Their
-errors are measured against `scale_eps_mg_per_l`; non-zero targets use their
-percentage error. Zero targets outside the selected objectives stay report-only.
-With default tuning settings, the Solver compares several candidates by
-nitrogen, macronutrient, and trace-element errors, rounded to 0.001 percentage
-points. Singleton passes may worsen any single objective by at most
-`singleton_max_regress_pp`.
-
-## Automatic (experimental)
-
-`automatic` needs no priorities or tuning. It minimizes a penalty per target
+`automatic` is the default and needs no priorities or tuning. It minimizes a penalty per target
 that grows faster the further the result is from the target:
 
 | Targets | Behavior |
@@ -97,6 +73,28 @@ hand-set preferences, not biological limits. All curves are convex and
 piecewise linear, so SciPy HiGHS finds the global optimum of one linear program.
 The model uses total nitrogen when provided, always includes S, and respects
 fixed doses, product dose limits, and `ignored_elements`.
+
+## NNLS + tuning
+
+In `nnls_tuning`, rows of the matrix are objective elements, columns are allowed
+fertilizers, and each value is the contribution in `mg/L` per canonical dose:
+
+```text
+minimize ||A x - b||₂
+subject to 0 <= x <= per-product dose limit
+```
+
+The model can apply relative weighting, iterative reweighted least
+squares (IRLS) overshoot penalties, an optional nitrogen-total governor, and
+dominant-supplier correction passes. These controls affect only `nnls_tuning`.
+
+Candidate comparisons include explicit zero nitrogen-form objectives. Their
+errors are measured against `scale_eps_mg_per_l`; non-zero targets use their
+percentage error. Zero targets outside the selected objectives stay report-only.
+With default tuning settings, the Solver compares several candidates by
+nitrogen, macronutrient, and trace-element errors, rounded to 0.001 percentage
+points. Singleton passes may worsen any single objective by at most
+`singleton_max_regress_pp`.
 
 ## Precision (experimental)
 
@@ -166,6 +164,10 @@ described in [Command-line interface](cli.md),
 defaults, and bounds. API/YAML values use native JSON types; CLI `KEY=VALUE`
 overrides parse JSON when possible. Unknown keys, non-finite values, invalid
 choices, and values outside declared bounds are rejected.
+
+Without `solver_model`, a solve uses `automatic`. A configuration that only sets
+tuning keys such as `relative_weighting` uses `nnls_tuning`, so older setups keep
+their behavior.
 
 Every result identifies `solver_model`, proposed fertilizers,
 `objective_elements`, targets, achieved concentrations, and residuals.

@@ -66,9 +66,9 @@ from horticalc.paths import (
 from horticalc.solver import solve_recipe_data
 from horticalc.solver_config import (
     SOLVER_CONFIG_DEFINITIONS,
-    migrate_solver_config,
     resolve_solver_config,
     validate_solver_config,
+    with_solver_model,
 )
 from horticalc.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
@@ -539,7 +539,7 @@ def _with_current_solver_model(payload: dict[str, Any]) -> dict[str, Any]:
     solver_config = payload.get("solver_config")
     if not isinstance(solver_config, dict):
         return payload
-    return {**payload, "solver_config": migrate_solver_config(solver_config)}
+    return {**payload, "solver_config": with_solver_model(solver_config)}
 
 
 def _validated_solver_config(

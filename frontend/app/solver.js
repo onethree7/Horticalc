@@ -27,6 +27,7 @@ import {
 import { renderSolverTables } from "./solver_rendering.js";
 import { buildSolverPrintableText } from "./solver_printable.js";
 import {
+  AUTOMATIC_MODEL,
   DEFAULT_TARGET_PRIORITY,
   HIERARCHICAL_MODEL,
   NNLS_TUNING_MODEL,
@@ -126,6 +127,13 @@ let solverIgnoredElements = new Set();
 let solverConcentrationLimits = {};
 
 const MASS_MODEL = "mass_nnls";
+const MODEL_HINTS = {
+  [AUTOMATIC_MODEL]: "solver.modelAutomaticHint",
+  [HIERARCHICAL_MODEL]: "solver.modelHierarchicalHint",
+  [MASS_MODEL]: "solver.modelMassHint",
+  [NNLS_TUNING_MODEL]: "solver.modelNnlsTuningHint",
+  [PRECISION_MODEL]: "solver.modelPrecisionHint",
+};
 const REPORT_ONLY_TARGETS = new Set(["Na", "Cl"]);
 const TARGET_PRIORITY_LEVELS = [1, 2, 3, 4, 0];
 const PRECISION_CONTROLS = new Set(["hit_tolerance_percent", "dose_step"]);
@@ -191,13 +199,7 @@ function syncSolverModelControls() {
     if (input) input.disabled = !precisionEnabled;
   });
   if (solverMassModelHint) {
-    const hintKey = model === HIERARCHICAL_MODEL
-      ? "solver.modelHierarchicalHint"
-      : model === NNLS_TUNING_MODEL
-        ? "solver.modelNnlsTuningHint"
-        : precisionEnabled
-          ? "solver.modelPrecisionHint"
-          : "solver.modelMassHint";
+    const hintKey = MODEL_HINTS[model] || MODEL_HINTS[MASS_MODEL];
     solverMassModelHint.dataset.i18n = hintKey;
     solverMassModelHint.textContent = t(hintKey);
   }

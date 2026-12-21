@@ -242,6 +242,8 @@ export default {
   "solver.advanced": "Geavanceerd",
   "solver.modelLabel": "Solvermodel",
   "solver.model.massNnls": "Massabalans (mg/L², experimenteel)",
+  "solver.model.automatic": "Automatisch (evenwichtig, experimenteel)",
+  "solver.modelAutomaticHint": "Experimenteel. Kies doelen en meststoffen en los op. N, P, K, Ca en Mg tellen het zwaarst, S mag hoger uitvallen, Fe, Mn en Zn mogen niet inzakken en Cu, B en Mo mogen iets boven het doel liggen.",
   "solver.model.precision": "Precisie (meeste doelen geraakt, experimenteel)",
   "solver.modelPrecisionHint": "Experimenteel. Raakt zoveel mogelijk doelen en houdt de overige relatieve afwijkingen klein. Prioriteiten werken als gewichten, toegevoegde meststoffen overschrijden limieten nooit en doseringen kunnen je weegschaal volgen.",
   "solver.priority.legendPrecision": "Prioriteiten wegen elke afwijking: 1 telt het zwaarst, 4 het minst. 0 toont alleen.",

@@ -50,6 +50,7 @@ def test_i18n_catalogs_cover_the_supported_themes_and_solver_labels() -> None:
         "solver.model.massNnls",
         "solver.model.hierarchical",
         "solver.model.precision",
+        "solver.model.automatic",
         "solver.model.nnlsTuning",
         "solver.modelMassHint",
         "solver.modelHierarchicalHint",
@@ -106,6 +107,8 @@ def test_nonstandard_solver_models_are_marked_experimental_in_every_locale() -> 
         catalog = _catalog(locale)
         assert marker in catalog["solver.model.massNnls"].casefold(), locale
         assert marker in catalog["solver.model.hierarchical"].casefold(), locale
+        assert marker in catalog["solver.model.automatic"].casefold(), locale
+        assert marker in catalog["solver.modelAutomaticHint"].casefold(), locale
         assert marker in catalog["solver.model.precision"].casefold(), locale
         assert marker in catalog["solver.modelPrecisionHint"].casefold(), locale
         assert marker in catalog["solver.modelMassHint"].casefold(), locale

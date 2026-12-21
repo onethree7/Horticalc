@@ -1,4 +1,5 @@
 export const HIERARCHICAL_MODEL = "hierarchical";
+export const AUTOMATIC_MODEL = "automatic";
 export const PRECISION_MODEL = "precision";
 export const NNLS_TUNING_MODEL = "nnls_tuning";
 const PRIORITY_MODELS = new Set([HIERARCHICAL_MODEL, PRECISION_MODEL]);
@@ -14,6 +15,7 @@ export function usesTargetPriorities(model) {
 }
 
 export function solverModelLabel(model, t) {
+  if (model === AUTOMATIC_MODEL) return t("solver.model.automatic");
   if (model === PRECISION_MODEL) return t("solver.model.precision");
   if (model === HIERARCHICAL_MODEL) return t("solver.model.hierarchical");
   return model === NNLS_TUNING_MODEL ? t("solver.model.nnlsTuning") : t("solver.model.massNnls");

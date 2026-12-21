@@ -242,6 +242,8 @@ export default {
   "solver.advanced": "Avanzado",
   "solver.modelLabel": "Modelo del Solver",
   "solver.model.massNnls": "Balance de masa (mg/L², experimental)",
+  "solver.model.automatic": "Automático (equilibrado, experimental)",
+  "solver.modelAutomaticHint": "Experimental. Elige objetivos y fertilizantes y resuelve. N, P, K, Ca y Mg cuentan más, S puede quedar más alto, Fe, Mn y Zn no deben desplomarse, y Cu, B y Mo pueden quedar algo por encima.",
   "solver.model.precision": "Precisión (más objetivos alcanzados, experimental)",
   "solver.modelPrecisionHint": "Experimental. Alcanza tantos objetivos como sea posible y mantiene pequeñas las demás desviaciones relativas. Las prioridades actúan como pesos, el fertilizante añadido nunca supera los límites y las dosis pueden ajustarse a tu balanza.",
   "solver.priority.legendPrecision": "Las prioridades ponderan cada desviación: 1 cuenta más, 4 menos. 0 solo informa.",

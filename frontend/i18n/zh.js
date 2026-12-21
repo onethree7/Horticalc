@@ -242,6 +242,8 @@ export default {
   "solver.advanced": "高级",
   "solver.modelLabel": "求解器模型",
   "solver.model.massNnls": "质量平衡（mg/L²，实验性）",
+  "solver.model.automatic": "自动（均衡，实验性）",
+  "solver.modelAutomaticHint": "实验性。只需选择目标和肥料即可求解。N、P、K、Ca 和 Mg 权重最高，S 可以偏高，Fe、Mn 和 Zn 不应过低，Cu、B 和 Mo 可略高于目标。",
   "solver.model.precision": "精确（命中最多目标，实验性）",
   "solver.modelPrecisionHint": "实验性。尽可能多地命中目标，并使其余相对偏差保持较小。优先级作为权重，添加的肥料不会超过上限，用量可按天平精度取值。",
   "solver.priority.legendPrecision": "优先级对每个偏差加权：1 权重最高，4 最低。0 仅显示。",

@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict, List
 import numpy as np
 from scipy.optimize import lsq_linear
 
+from .automatic_solver import solve_automatic
 from .chemistry import (
     ALLOWED_TARGET_KEYS,
     DEFAULT_PORTFOLIO_MACRO_KEYS,
@@ -821,16 +822,16 @@ def _prepare_solve_problem(
     hierarchical_model_enabled = solver_config["solver_model"] == "hierarchical"
     precision_model_enabled = solver_config["solver_model"] == "precision"
     priority_model_enabled = hierarchical_model_enabled or precision_model_enabled
-    nitrogen_mode = (
-        "n_total_only" if mass_model_enabled or hierarchical_model_enabled else solver_config["nitrogen_objective_mode"]
-    )
+    automatic_model_enabled = solver_config["solver_model"] == "automatic"
+    fixed_objectives = mass_model_enabled or hierarchical_model_enabled or automatic_model_enabled
+    nitrogen_mode = "n_total_only" if fixed_objectives else solver_config["nitrogen_objective_mode"]
     if nitrogen_mode == "n_total_only" and targets.get("N_total", 0.0) <= 0.0:
         # Without a total, dropping the nitrogen forms would leave nitrogen uncontrolled.
         nitrogen_mode = "as_targets"
     objective_keys = _objective_keys(
         targets,
         nitrogen_objective_mode=nitrogen_mode,
-        s_objective_enabled=mass_model_enabled or priority_model_enabled or solver_config["s_objective_enabled"],
+        s_objective_enabled=fixed_objectives or precision_model_enabled or solver_config["s_objective_enabled"],
     )
     configured_ignored_elements = list(solver_config["ignored_elements"])
     ignored_element_set = set(configured_ignored_elements)
@@ -1030,6 +1031,7 @@ def _validate_solve_result(result: SolveResult) -> SolveResult:
         "mass_nnls": "Mass NNLS",
         "hierarchical": "Hierarchical solver",
         "precision": "Precision solver",
+        "automatic": "Automatic solver",
         "nnls_tuning": "NNLS + tuning solver",
     }.get(result.solver_model, f"Solver model {result.solver_model!r}")
     if not all(np.isfinite(value) for value in values):
@@ -1146,6 +1148,19 @@ def _solve_precision(problem: _PreparedProblem) -> SolveResult:
     )
 
 
+def _solve_automatic(problem: _PreparedProblem) -> SolveResult:
+    scales = np.array([problem.targets[key] for key in problem.objective_keys], dtype=float)
+    weights = problem.fixed_weights.copy()
+    weights[problem.variable_mask] += solve_automatic(
+        problem.matrix[:, problem.variable_mask],
+        problem.remaining_targets - problem.matrix @ problem.fixed_weights,
+        scales,
+        problem.upper_bounds[problem.variable_mask],
+        problem.objective_keys,
+    )
+    return _build_solve_result(problem, _VariantRunner(problem)._build_solution_for_weights(weights))
+
+
 def solve_recipe_data(
     recipe: dict,
     *,
@@ -1167,6 +1182,8 @@ def solve_recipe_data(
         result = _solve_hierarchical(problem)
     elif problem.solver_config["solver_model"] == "precision":
         result = _solve_precision(problem)
+    elif problem.solver_config["solver_model"] == "automatic":
+        result = _solve_automatic(problem)
     else:
         result = _build_solve_result(problem, _select_solver_variant(problem, _VariantRunner(problem)))
     return _validate_solve_result(result)

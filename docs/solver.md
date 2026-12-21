@@ -4,8 +4,9 @@ The Solver chooses non-negative fertilizer doses for elemental concentration
 targets. Its standard optimization is non-negative least squares (NNLS). The
 implementation is split between `src/horticalc/solver.py`, the configuration
 contract in `src/horticalc/solver_config.py`, the staged linear program in
-`src/horticalc/priority_solver.py`, and the exact target matching in
-`src/horticalc/precision_solver.py`.
+`src/horticalc/priority_solver.py`, the exact target matching in
+`src/horticalc/precision_solver.py`, and the balanced model in
+`src/horticalc/automatic_solver.py`.
 
 ## Inputs and constraints
 
@@ -78,6 +79,25 @@ With default tuning settings, the Solver compares several candidates by
 nitrogen, macronutrient, and trace-element errors, rounded to 0.001 percentage
 points. Singleton passes may worsen any single objective by at most
 `singleton_max_regress_pp`.
+
+## Automatic (experimental)
+
+`automatic` needs no priorities or tuning. It minimizes a penalty per target
+that grows faster the further the result is from the target:
+
+| Targets | Behavior |
+| --- | --- |
+| N | Strongest penalty in both directions |
+| P, K, Ca, Mg | Small deviations are cheap, more than 10 % or 25 % becomes expensive |
+| S | Must not fall short, but may reach about three times the target cheaply |
+| Fe, Mn, Zn | Shortage costs more than excess |
+| Cu, B, Mo | Moderate excess is cheap because trace mixes couple them to Fe, Mn, and Zn |
+
+The curves in `src/horticalc/automatic_solver.py` own the exact values. They are
+hand-set preferences, not biological limits. All curves are convex and
+piecewise linear, so SciPy HiGHS finds the global optimum of one linear program.
+The model uses total nitrogen when provided, always includes S, and respects
+fixed doses, product dose limits, and `ignored_elements`.
 
 ## Precision (experimental)
 

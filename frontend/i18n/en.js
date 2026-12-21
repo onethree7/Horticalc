@@ -242,6 +242,8 @@ export default {
   "solver.advanced": "Advanced",
   "solver.modelLabel": "Solver model",
   "solver.model.massNnls": "Mass balance (mg/L², experimental)",
+  "solver.model.automatic": "Automatic (balanced, experimental)",
+  "solver.modelAutomaticHint": "Experimental. Just choose targets and fertilizers, then solve. N, P, K, Ca, and Mg count most, S may run higher, Fe, Mn, and Zn should not collapse, and Cu, B, and Mo may end up somewhat above target.",
   "solver.model.precision": "Precision (most targets hit, experimental)",
   "solver.modelPrecisionHint": "Experimental. Hits as many targets as possible and keeps the remaining relative deviations small. Priorities act as weights, limits are never exceeded by added fertilizer, and doses can follow your scale.",
   "solver.priority.legendPrecision": "Priorities weigh each deviation: 1 counts most, 4 least. 0 only reports.",

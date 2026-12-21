@@ -35,6 +35,7 @@ MODEL_CONFIGS: dict[str, dict[str, Any]] = {
     "mass_nnls": {"solver_model": "mass_nnls"},
     "hierarchical": {"solver_model": "hierarchical"},
     "precision": {"solver_model": "precision"},
+    "automatic": {"solver_model": "automatic"},
 }
 REFERENCES = ("relative_ls", "hit_ceiling")
 

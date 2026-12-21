@@ -242,6 +242,8 @@ export default {
   "solver.advanced": "Erweitert",
   "solver.modelLabel": "Solver-Modell",
   "solver.model.massNnls": "Massenabgleich (mg/L², experimentell)",
+  "solver.model.automatic": "Automatik (ausgewogen, experimentell)",
+  "solver.modelAutomaticHint": "Experimentell. Einfach Ziele und Dünger wählen und lösen. N, P, K, Ca und Mg zählen am meisten, S darf höher ausfallen, Fe, Mn und Zn sollen nicht absacken, und Cu, B und Mo dürfen etwas darüber liegen.",
   "solver.model.precision": "Präzision (meiste Zieltreffer, experimentell)",
   "solver.modelPrecisionHint": "Experimentell. Trifft so viele Ziele wie möglich und hält die übrigen relativen Abweichungen klein. Prioritäten wirken als Gewichte, Obergrenzen werden durch Dünger nie überschritten, und Dosen können sich nach deiner Waage richten.",
   "solver.priority.legendPrecision": "Prioritäten gewichten jede Abweichung: 1 zählt am meisten, 4 am wenigsten. 0 zeigt nur an.",

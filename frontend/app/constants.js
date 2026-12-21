@@ -86,7 +86,7 @@ export const FALLBACK_SOLVER_CONFIG_DEFINITIONS = [
     key: "solver_model",
     type: "string",
     defaultValue: "nnls_tuning",
-    choices: ["mass_nnls", "hierarchical", "nnls_tuning"],
+    choices: ["automatic", "precision", "nnls_tuning"],
   },
   { key: "relative_weighting", type: "boolean", defaultValue: false },
   { key: "nitrogen_objective_mode", type: "string", defaultValue: "n_total_only" },
@@ -102,4 +102,6 @@ export const FALLBACK_SOLVER_CONFIG_DEFINITIONS = [
   { key: "singleton_underfill_max_iter", type: "integer", defaultValue: 2, minimum: 1, maximum: 8 },
   { key: "n_total_governor_enabled", type: "boolean", defaultValue: false },
   { key: "n_total_governor_weight", type: "number", defaultValue: 1, minimum: 0 },
+  { key: "hit_tolerance_percent", type: "number", defaultValue: 1, minimum: 0, maximum: 100 },
+  { key: "dose_step", type: "number", defaultValue: 0, minimum: 0 },
 ];

@@ -131,7 +131,7 @@ def test_solver_config_primitives_are_accepted(api_client: TestClient) -> None:
             "fixed_grams": {},
             "urea_as_nh4": False,
             "solver_config": {
-                "solver_model": "mass_nnls",
+                "solver_model": "nnls_tuning",
                 "ignored_elements": ["Cu", "B"],
                 "relative_weighting": True,
                 "overshoot_penalty": 1.5,
@@ -143,7 +143,7 @@ def test_solver_config_primitives_are_accepted(api_client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json()["liters"] == 10
-    assert response.json()["solver_model"] == "mass_nnls"
+    assert response.json()["solver_model"] == "nnls_tuning"
     assert response.json()["ignored_elements"] == ["Cu", "B"]
 
 
@@ -174,7 +174,7 @@ def test_invalid_solver_config_returns_400(api_client: TestClient) -> None:
         assert response.json()["detail"] == detail
 
 
-def test_hierarchical_solver_returns_resolved_priorities_and_stage_diagnostics(api_client: TestClient) -> None:
+def test_precision_solver_returns_resolved_priorities_and_diagnostics(api_client: TestClient) -> None:
     response = api_client.post(
         "/solve",
         json={
@@ -182,7 +182,7 @@ def test_hierarchical_solver_returns_resolved_priorities_and_stage_diagnostics(a
             "targets": {"N_total": 20},
             "fertilizers_allowed": ["Compo Basfoliar Top-N SL"],
             "solver_config": {
-                "solver_model": "hierarchical",
+                "solver_model": "precision",
                 "target_priorities": {"N_total": {"under": 1, "over": 2}},
             },
         },
@@ -190,6 +190,7 @@ def test_hierarchical_solver_returns_resolved_priorities_and_stage_diagnostics(a
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["solver_model"] == "hierarchical"
+    assert payload["solver_model"] == "precision"
     assert payload["target_priorities"] == {"N_total": {"under": 1, "over": 2}}
-    assert [stage["priority"] for stage in payload["priority_stages"]] == [1, 2]
+    assert payload["diagnostics"]["targets_total"] == 1
+    assert "priority_stages" not in payload

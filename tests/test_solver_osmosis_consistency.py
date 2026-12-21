@@ -18,7 +18,7 @@ def test_solver_subtracts_the_exact_osmosis_adjusted_water_calcium() -> None:
             "osmosis_percent": 80.0,
             "targets_mg_per_l": {"Ca": 50.0},
             "fertilizers_allowed": [fertilizer.name],
-            "solver_config": {"solver_model": "mass_nnls"},
+            "solver_config": {"solver_model": "nnls_tuning"},
         },
         ferts={fertilizer.name: fertilizer},
         mm=molar_masses,

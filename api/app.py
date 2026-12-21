@@ -64,7 +64,12 @@ from horticalc.paths import (
     user_solver_history_path,
 )
 from horticalc.solver import solve_recipe_data
-from horticalc.solver_config import SOLVER_CONFIG_DEFINITIONS, resolve_solver_config, validate_solver_config
+from horticalc.solver_config import (
+    SOLVER_CONFIG_DEFINITIONS,
+    migrate_solver_config,
+    resolve_solver_config,
+    validate_solver_config,
+)
 from horticalc.solver_history import (
     DEFAULT_SOLVER_HISTORY_LIMIT,
     MAX_SOLVER_HISTORY_LIMIT,
@@ -347,11 +352,11 @@ class SolveResponse(BaseModel):
     objective_elements: List[str]
     ignored_elements: List[str]
     target_priorities: Dict[str, Dict[str, int]]
-    priority_stages: List[Dict[str, int | float]]
     targets_mg_per_l: Dict[str, float]
     achieved_elements_mg_per_l: Dict[str, float]
     errors_mg_per_l: Dict[str, float]
     errors_percent: Dict[str, float]
+    diagnostics: Dict[str, Any] = Field(default_factory=dict)
 
 
 class WaterProfilePayload(BaseModel):
@@ -530,6 +535,13 @@ def _validated_osmosis_percent(value: Any) -> float:
         raise HTTPException(status_code=400, detail="Invalid osmosis_percent value") from exc
 
 
+def _with_current_solver_model(payload: dict[str, Any]) -> dict[str, Any]:
+    solver_config = payload.get("solver_config")
+    if not isinstance(solver_config, dict):
+        return payload
+    return {**payload, "solver_config": migrate_solver_config(solver_config)}
+
+
 def _validated_solver_config(
     values: Dict[str, Any],
     *,
@@ -684,7 +696,7 @@ def _effective_solver_history_limit(preferences_data: dict[str, Any] | None = No
 
 @app.get("/preferences")
 def preferences() -> dict[str, Any]:
-    return load_user_preferences()
+    return _with_current_solver_model(load_user_preferences())
 
 
 @app.put("/preferences")
@@ -725,7 +737,7 @@ def put_preferences(payload: PreferencesPayload) -> dict[str, Any]:
                 field_name=field_name,
             )
     with _preferences_lock:
-        preferences = load_user_preferences()
+        preferences = _with_current_solver_model(load_user_preferences())
         preferences.update(updates)
         save_user_preferences(preferences)
         if "solver_history_limit" in updates:
@@ -746,6 +758,8 @@ def solver_history_detail(entry_id: str) -> dict[str, Any]:
     entry = solver_history_entry(_solver_history_path(), entry_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="Solver history entry not found")
+    if isinstance(entry.get("setup"), dict):
+        entry["setup"] = _with_current_solver_model(entry["setup"])
     return entry
 
 

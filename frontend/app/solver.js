@@ -17,6 +17,7 @@ import {
   applySolverConfig,
   buildSolverConfigPayload,
   normalizeSolverConfigDefinitions,
+  readConcentrationLimits,
 } from "./solver_config.js";
 import {
   activeFixedAmountCount,
@@ -26,12 +27,15 @@ import {
 import { renderSolverTables } from "./solver_rendering.js";
 import { buildSolverPrintableText } from "./solver_printable.js";
 import {
+  AUTOMATIC_MODEL,
   DEFAULT_TARGET_PRIORITY,
-  HIERARCHICAL_MODEL,
   NNLS_TUNING_MODEL,
+  PRECISION_MODEL,
   normalizedPriority,
+  solverDiagnosticsSummary,
   solverModelLabel,
   targetPrioritySummary,
+  usesTargetPriorities,
 } from "./solver_presentation.js";
 import { storageGet, storageSet } from "./storage.js";
 import { createLatestRequestGate } from "../request_gate.js";
@@ -87,6 +91,13 @@ const solverConfigControls = {
   singleton_underfill_max_iter: qs("#solverConfigSingletonUnderfillMaxIter"),
   n_total_governor_enabled: qs("#solverConfigNTotalGovernorEnabled"),
   n_total_governor_weight: qs("#solverConfigNTotalGovernorWeight"),
+  hit_tolerance_percent: qs("#solverConfigHitTolerancePercent"),
+  dose_step: qs("#solverConfigDoseStep"),
+};
+const solverLimitControls = {
+  Cl: qs("#solverLimitCl"),
+  Na: qs("#solverLimitNa"),
+  N_NH4: qs("#solverLimitNNh4"),
 };
 const solverTargetDefinitions = [
   "N_total", "N_NH4", "N_NO3", "N_UREA", "P", "K", "Ca", "Mg", "S",
@@ -112,10 +123,24 @@ let solverAllowedHideInactive = false;
 let searchTimer;
 let mounted = false;
 let solverIgnoredElements = new Set();
+let solverConcentrationLimits = {};
 
-const MASS_MODEL = "mass_nnls";
+const MODEL_HINTS = {
+  [AUTOMATIC_MODEL]: "solver.modelAutomaticHint",
+  [NNLS_TUNING_MODEL]: "solver.modelNnlsTuningHint",
+  [PRECISION_MODEL]: "solver.modelPrecisionHint",
+};
 const REPORT_ONLY_TARGETS = new Set(["Na", "Cl"]);
 const TARGET_PRIORITY_LEVELS = [1, 2, 3, 4, 0];
+const PRECISION_CONTROLS = new Set(["hit_tolerance_percent", "dose_step"]);
+const SHARED_CONTROLS = new Set(["nitrogen_objective_mode"]);
+
+function setConcentrationLimits(limits) {
+  solverConcentrationLimits = { ...(limits || {}) };
+  Object.entries(solverLimitControls).forEach(([element, input]) => {
+    if (input) input.value = String(solverConcentrationLimits[element] ?? "");
+  });
+}
 
 function setTargetPriorities(priorities = {}, ignoredElements = []) {
   solverIgnoredElements = new Set(Array.isArray(ignoredElements) ? ignoredElements : []);
@@ -146,6 +171,7 @@ function buildCurrentSolverConfig() {
     ...buildSolverConfigPayload(solverConfigDefinitions, solverConfigControls),
     ignored_elements: [...solverIgnoredElements],
     target_priorities: serializedTargetPriorities(),
+    concentration_limits: { ...solverConcentrationLimits },
   };
 }
 
@@ -157,24 +183,29 @@ function persistSolverConfig(config = buildCurrentSolverConfig()) {
 }
 
 function syncSolverModelControls() {
-  const model = solverConfigControls.solver_model?.value || MASS_MODEL;
+  const model = solverConfigControls.solver_model?.value || NNLS_TUNING_MODEL;
   const tuningEnabled = model === NNLS_TUNING_MODEL;
+  const precisionEnabled = model === PRECISION_MODEL;
   Object.entries(solverConfigControls).forEach(([key, input]) => {
-    if (input && key !== "solver_model") input.disabled = !tuningEnabled;
+    if (!input || key === "solver_model") return;
+    if (SHARED_CONTROLS.has(key)) input.disabled = !tuningEnabled && !precisionEnabled;
+    else input.disabled = PRECISION_CONTROLS.has(key) ? !precisionEnabled : !tuningEnabled;
+  });
+  Object.values(solverLimitControls).forEach((input) => {
+    if (input) input.disabled = !precisionEnabled;
   });
   if (solverMassModelHint) {
-    const hintKey = model === HIERARCHICAL_MODEL
-      ? "solver.modelHierarchicalHint"
-      : model === NNLS_TUNING_MODEL
-        ? "solver.modelNnlsTuningHint"
-        : "solver.modelMassHint";
+    const hintKey = MODEL_HINTS[model] || MODEL_HINTS[NNLS_TUNING_MODEL];
     solverMassModelHint.dataset.i18n = hintKey;
     solverMassModelHint.textContent = t(hintKey);
   }
-  solverPriorityLegend?.classList.toggle("is-hidden", model !== HIERARCHICAL_MODEL);
+  if (solverPriorityLegend) {
+    solverPriorityLegend.classList.toggle("is-hidden", !usesTargetPriorities(model));
+  }
 }
 
 function applyConfig(config = {}) {
+  setConcentrationLimits(config.concentration_limits);
   setTargetPriorities(config.target_priorities, config.ignored_elements);
   applySolverConfig(solverConfigDefinitions, solverConfigControls, config);
   syncSolverModelControls();
@@ -212,7 +243,7 @@ function buildSolvePayload() {
 }
 
 function renderSolverTargetsTable() {
-  const priorityEnabled = solverConfigControls.solver_model?.value === HIERARCHICAL_MODEL;
+  const priorityEnabled = usesTargetPriorities(solverConfigControls.solver_model?.value);
   solverTargetsTableEl?.classList.toggle("solver-priorities-active", priorityEnabled);
   solverTargetsTableEl
     ?.closest(".solver-comparison-grid")
@@ -271,7 +302,7 @@ function renderSolverTargetsTable() {
         ? t("solver.reportOnlyHint")
         : priorityEnabled
           ? t(`solver.priority.${direction}Hint`, { element: field.label })
-          : t("solver.priority.selectHierarchicalHint");
+          : t("solver.priority.selectPrecisionHint");
       select.addEventListener("change", () => {
         solverIgnoredElements.delete(field.key);
         solverTargetPriorities[field.key][direction] = normalizedPriority(select.value);
@@ -487,7 +518,9 @@ function renderSolverResults(data) {
   solverTargetsResultsEmpty?.classList.toggle("is-hidden", Boolean(data));
   if (solverModelUsed) {
     solverModelUsed.textContent = data?.solver_model
-      ? `${t("solver.modelLabel")}: ${solverModelLabel(data.solver_model, t)}`
+      ? [`${t("solver.modelLabel")}: ${solverModelLabel(data.solver_model, t)}`, solverDiagnosticsSummary(data, t)]
+        .filter(Boolean)
+        .join(" · ")
       : "";
   }
   renderSolverTables({
@@ -761,6 +794,16 @@ function bindConfigEvents() {
   });
 }
 
+function bindLimitEvents() {
+  Object.values(solverLimitControls).forEach((input) => {
+    input?.addEventListener("change", () => {
+      setConcentrationLimits(readConcentrationLimits(solverLimitControls, solverConcentrationLimits));
+      renderSolverResults(null);
+      persistSolverConfig();
+    });
+  });
+}
+
 function mount({ configDefinitions = [], config = {} } = {}) {
   solverConfigDefinitions = normalizeSolverConfigDefinitions(
     configDefinitions,
@@ -768,11 +811,13 @@ function mount({ configDefinitions = [], config = {} } = {}) {
     (key) => Boolean(solverConfigControls[key]),
   );
   setTargetPriorities(config.target_priorities, config.ignored_elements);
+  setConcentrationLimits(config.concentration_limits);
   applySolverConfig(solverConfigDefinitions, solverConfigControls, config);
   syncSolverModelControls();
   bindConfigEvents();
   if (mounted) return;
   mounted = true;
+  bindLimitEvents();
   restoreSolverAutoApplyPreference();
   renderSolverTargetsTable();
   updateSolverTargetScaleDisplay();
@@ -800,6 +845,7 @@ function mount({ configDefinitions = [], config = {} } = {}) {
   solverAutoApplyInput?.addEventListener("change", persistSolverAutoApplyPreference);
   solverConfigResetDefaultsButton?.addEventListener("click", async () => {
     setTargetPriorities();
+    setConcentrationLimits();
     applySolverConfig(solverConfigDefinitions, solverConfigControls);
     syncSolverModelControls();
     renderSolverTargetsTable();

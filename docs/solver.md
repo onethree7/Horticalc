@@ -3,8 +3,9 @@
 The Solver chooses non-negative fertilizer doses for elemental concentration
 targets. Its standard optimization is non-negative least squares (NNLS). The
 implementation is split between `src/horticalc/solver.py`, the configuration
-contract in `src/horticalc/solver_config.py`, and the staged linear program in
-`src/horticalc/priority_solver.py`.
+contract in `src/horticalc/solver_config.py`, the exact target matching in
+`src/horticalc/precision_solver.py`, and the balanced model in
+`src/horticalc/automatic_solver.py`.
 
 ## Inputs and constraints
 
@@ -38,17 +39,20 @@ affected a solve.
 - `Na` and `Cl` are always report-only.
 - `nitrogen_objective_mode` selects provided nitrogen targets, total nitrogen
   only, or individual nitrogen forms only. The default is `n_total_only`.
+  Without a positive total nitrogen target, that mode uses the provided
+  nitrogen forms.
 - For the standard model, `S` is report-only unless
-  `s_objective_enabled=true`; the two experimental models include a non-zero
+  `s_objective_enabled=true`; the experimental models include a non-zero
   elemental `S` target.
-- Hierarchical target directions at priority `0` are report-only.
+- Targets with priority `0` in both directions are report-only in the
+  precision model.
 
 Urea mode applies to both optimization coefficients and reported results. With
 `urea_as_nh4=true`, fertilizer urea contributes to `N_NH4` instead of `N_UREA`;
 its contribution to total nitrogen is unchanged.
 
 `ignored_elements` remains part of accepted persisted/API data and survives GUI
-load/save cycles for every model. The hierarchical model displays each listed
+load/save cycles for every model. The precision model displays each listed
 element at priority `0` in both directions. Editing either priority replaces
 that element's ignore entry with the selected directional priorities.
 
@@ -70,44 +74,89 @@ dominant-supplier correction passes. These controls affect only `nnls_tuning`.
 Candidate comparisons include explicit zero nitrogen-form objectives. Their
 errors are measured against `scale_eps_mg_per_l`; non-zero targets use their
 percentage error. Zero targets outside the selected objectives stay report-only.
+With default tuning settings, the Solver compares several candidates by
+nitrogen, macronutrient, and trace-element errors, rounded to 0.001 percentage
+points. Singleton passes may worsen any single objective by at most
+`singleton_max_regress_pp`.
 
-## Mass NNLS (experimental)
+## Automatic (experimental)
 
-`mass_nnls` minimizes unweighted squared residuals in elemental `mg/L`:
+`automatic` needs no priorities or tuning. It minimizes a penalty per target
+that grows faster the further the result is from the target:
+
+| Targets | Behavior |
+| --- | --- |
+| N | Strongest penalty in both directions |
+| P, K, Ca, Mg | Small deviations are cheap, more than 10 % or 25 % becomes expensive |
+| S | Must not fall short, but may reach about three times the target cheaply |
+| Fe, Mn, Zn | Shortage costs more than excess |
+| Cu, B, Mo | Moderate excess is cheap because trace mixes couple them to Fe, Mn, and Zn |
+
+The curves in `src/horticalc/automatic_solver.py` own the exact values. They are
+hand-set preferences, not biological limits. All curves are convex and
+piecewise linear, so SciPy HiGHS finds the global optimum of one linear program.
+The model uses total nitrogen when provided, always includes S, and respects
+fixed doses, product dose limits, and `ignored_elements`.
+
+## Precision (experimental)
+
+`precision` hits as many targets as possible while keeping the remaining
+relative deviations small:
 
 ```text
-minimize Σ(achieved_mg_per_l - target_mg_per_l)²
-subject to fertilizer dose >= 0 and product dose limits
+e_i = |achieved_i - target_i| / target_i
+minimize Σ w_i · (e_i + 0.25 · [e_i > hit tolerance])
+subject to 0 <= x <= per-product dose limit
+           added concentration <= concentration limit - water and fixed doses
 ```
 
-It does not apply relative weighting, IRLS, the nitrogen governor, or singleton
-passes. Because the objective uses raw mass concentration, a residual of
-`30 mg/L` contributes 10,000 times as much squared error as `0.3 mg/L`.
+A missed target therefore costs as much as 25 percentage points of additional
+deviation. The indicator makes this a mixed-integer linear program. The Solver
+first minimizes the relative error alone, uses that cost to bound every
+residual, solves the exact problem with SciPy HiGHS, and finally selects the
+lowest effective product mass among equal solutions.
 
-## Prioritized targets (experimental)
+The weight `w_i` is `8` for nitrogen, `3` for P, K, Ca, Mg, and S, and `1` for
+other elements, multiplied by a factor per direction:
 
-`hierarchical` uses SciPy HiGHS to solve directional priorities as a staged
-linear program:
+| Priority | Meaning | Factor |
+| ---: | --- | ---: |
+| `1` | Must | `9` |
+| `2` | Important | `3` |
+| `3` | Normal; default | `1` |
+| `4` | Flexible | `1/3` |
+| `0` | Report only | `0.01` while the opposite direction is active |
 
-```text
-achieved + under - over = target
-```
+Nitrogen leads because many macronutrient salts contain it; an equal weight
+would sacrifice it first. A macronutrient one priority step above nitrogen still
+outweighs it. Priorities are trade-offs, not strict stages.
 
-Each target has separate under- and over-priorities:
+| Key | Meaning |
+| --- | --- |
+| `hit_tolerance_percent` | Deviation that still counts as a hit; default `1` |
+| `dose_step` | Smallest weighable amount per product and batch in canonical dose units; `0` allows any dose |
+| `concentration_limits` | Upper concentrations in `mg/L`, for example `{Cl: 70, N_NH4: 15}` |
 
-| Priority | Meaning |
-| ---: | --- |
-| `1` | Must; solved first |
-| `2` | Important |
-| `3` | Normal; default |
-| `4` | Flexible; solved last |
-| `0` | Report only |
+With a positive `dose_step`, the Solver searches the multiples around the
+continuous optimum instead of rounding each product alone. Limits also apply to
+elements without a target. If water and fixed doses already exceed a limit, no
+product that supplies the element is added and the result lists it in
+`diagnostics.limits_exceeded`.
 
-For each populated tier, the Solver first minimizes its largest directional
-residual, then its total residual. Those optima become constraints for later
-tiers, so a lower-priority improvement cannot worsen an earlier tier. A final
-effective-product-mass minimization breaks equivalent ties. `priority_stages`
-reports each retained tier optimum.
+`diagnostics` also returns the hit count and `proven_optimal`. The flag is true
+when the remaining gap between the cost and its lower bound is negligible.
+Rounded doses are usually not proven because the bound belongs to unrounded
+doses.
+
+## Removed models
+
+Mass balance (`mass_nnls`) and staged priorities (`hierarchical`) no longer
+exist. Saved recipes, target profiles, preferences, and Solver runs that name
+them keep working: `hierarchical` becomes `precision` with the same
+priorities, and `mass_nnls` becomes `nnls_tuning` with total nitrogen and `S` as
+objectives. The mapping is in `RETIRED_SOLVER_MODELS` in
+`src/horticalc/solver_config.py`. Results in the Solver history still name the
+model that calculated them.
 
 ## Configuration and output
 
@@ -120,6 +169,31 @@ choices, and values outside declared bounds are rejected.
 
 Every result identifies `solver_model`, proposed fertilizers,
 `objective_elements`, targets, achieved concentrations, and residuals.
-Hierarchical results also return resolved `target_priorities` and
-`priority_stages`. See [Data formats](data-formats.md#results) for the ownership
-of the exact output mapping.
+Precision results also return resolved `target_priorities` and `diagnostics`.
+See [Data formats](data-formats.md#results) for the ownership of the exact
+output mapping.
+
+## Compare models
+
+`scripts/solver_benchmark.py` compares models on reproducible random problems
+and, optionally, on distinct setups from a Solver history file. Run it from the
+activated source environment:
+
+```bash
+python scripts/solver_benchmark.py problems --seed 1 --count 1500 --out logs/benchmark/problems.jsonl
+python scripts/solver_benchmark.py solve --problems logs/benchmark/problems.jsonl --out logs/benchmark/doses.jsonl
+python scripts/solver_benchmark.py report --problems logs/benchmark/problems.jsonl --results logs/benchmark/doses.jsonl
+```
+
+Add `--history user/solver_history.jsonl` to `problems` for local setups. To
+compare another checkout, repeat `solve` with its `src` directory and a label,
+for example `--src ../other/src --label @other`, and pass both dose files to
+`report`. Other programs can take part with a dose file that has one JSON object
+per line: `{"id": ..., "solver": ..., "doses": {"Product": grams}}`.
+
+`report` scores all dose files with the same forward calculation. It resamples
+whole target profiles for the confidence intervals because variants of one
+profile are not independent. `--draws` adds random label deviations, and
+`--dose-step` rounds every dose first. `relative_ls` is a least-squares
+reference; `hit_ceiling` maximizes the hit count alone and shows how much
+improvement remains possible.

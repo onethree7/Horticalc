@@ -114,5 +114,6 @@ FORM_ELEMENT_RULES: dict[str, tuple[str, float]] = {
 N_MOLECULE_FORMS: tuple[str, ...] = ("NH4", "NO3")
 OXIDE_ELEMENT_FORMS: tuple[str, ...] = tuple(OXIDE_ELEMENT_RULES)
 OTHER_ELEMENT_FORMS: tuple[str, ...] = tuple(FORM_ELEMENT_RULES)
+MACRO_TARGET_KEYS = {"N_total", *N_FORM_KEYS, "P", "K", "Ca", "Mg", "S"}
 DEFAULT_PORTFOLIO_MACRO_KEYS = ("P", "K", "Ca", "Mg", "Si")
 DEFAULT_PORTFOLIO_MICRO_KEYS = TRACE_ELEMENT_KEYS

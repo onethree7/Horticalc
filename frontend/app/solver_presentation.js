@@ -1,5 +1,14 @@
-export const HIERARCHICAL_MODEL = "hierarchical";
+export const AUTOMATIC_MODEL = "automatic";
+export const PRECISION_MODEL = "precision";
 export const NNLS_TUNING_MODEL = "nnls_tuning";
+const MODEL_LABELS = new Map([
+  [AUTOMATIC_MODEL, "solver.model.automatic"],
+  [PRECISION_MODEL, "solver.model.precision"],
+  [NNLS_TUNING_MODEL, "solver.model.nnlsTuning"],
+  // Removed models still appear in saved Solver runs.
+  ["hierarchical", "solver.model.hierarchical"],
+  ["mass_nnls", "solver.model.massNnls"],
+]);
 export const DEFAULT_TARGET_PRIORITY = 3;
 
 export function normalizedPriority(value, fallback = DEFAULT_TARGET_PRIORITY) {
@@ -7,13 +16,30 @@ export function normalizedPriority(value, fallback = DEFAULT_TARGET_PRIORITY) {
   return Number.isInteger(priority) && priority >= 0 && priority <= 4 ? priority : fallback;
 }
 
+export function usesTargetPriorities(model) {
+  return model === PRECISION_MODEL;
+}
+
 export function solverModelLabel(model, t) {
-  if (model === HIERARCHICAL_MODEL) return t("solver.model.hierarchical");
-  return model === NNLS_TUNING_MODEL ? t("solver.model.nnlsTuning") : t("solver.model.massNnls");
+  return MODEL_LABELS.has(model) ? t(MODEL_LABELS.get(model)) : String(model || "");
+}
+
+export function solverDiagnosticsSummary(data, t) {
+  const diagnostics = data?.diagnostics;
+  if (data?.solver_model !== PRECISION_MODEL || !diagnostics) return "";
+  const parts = [t("solver.diagnostics.hits", {
+    hit: diagnostics.targets_hit,
+    total: diagnostics.targets_total,
+  })];
+  if (diagnostics.proven_optimal) parts.push(t("solver.diagnostics.proven"));
+  if (diagnostics.limits_exceeded?.length) {
+    parts.push(t("solver.diagnostics.limitsExceeded", { elements: diagnostics.limits_exceeded.join(", ") }));
+  }
+  return parts.join(" · ");
 }
 
 export function targetPrioritySummary(data, key, t) {
-  if (data?.solver_model !== HIERARCHICAL_MODEL) return "";
+  if (!usesTargetPriorities(data?.solver_model)) return "";
   const configured = data?.target_priorities?.[key];
   if (!configured) return "";
   const under = normalizedPriority(configured.under, 0);

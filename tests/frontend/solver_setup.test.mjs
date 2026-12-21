@@ -18,7 +18,7 @@ test("target-only profiles omit every Solver setup field", () => {
     allowedFertilizers: ["A"],
     fixedGrams: { A: 2 },
     ureaAsNh4: true,
-    solverConfig: { solver_model: "mass_nnls" },
+    solverConfig: { solver_model: "automatic" },
   }), {
     name: "Leaf target",
     source: "Horticalc UI",
@@ -41,7 +41,7 @@ test("Solver setup profiles preserve inputs and only positive fixed amounts", ()
       Unused: 0,
     },
     ureaAsNh4: false,
-    solverConfig: { solver_model: "hierarchical" },
+    solverConfig: { solver_model: "precision" },
   });
 
   assert.deepEqual(payload, {
@@ -57,7 +57,7 @@ test("Solver setup profiles preserve inputs and only positive fixed amounts", ()
       "ICL Nova PeKacid 0-60-20": 6,
     },
     urea_as_nh4: false,
-    solver_config: { solver_model: "hierarchical" },
+    solver_config: { solver_model: "precision" },
   });
   assert.equal(nutrientSolutionHasSetup(payload), true);
   assert.equal(activeFixedAmountCount(payload.fixed_grams), 2);
@@ -67,7 +67,7 @@ test("profiles containing only solver_config still report saved setup", () => {
   assert.equal(nutrientSolutionHasSetup({
     name: "Legacy",
     targets_mg_per_l: { K: 100 },
-    solver_config: { solver_model: "mass_nnls" },
+    solver_config: { solver_model: "automatic" },
   }), true);
   assert.equal(nutrientSolutionHasSetup({ targets_mg_per_l: { K: 100 } }), false);
 });

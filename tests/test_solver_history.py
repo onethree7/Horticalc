@@ -113,7 +113,7 @@ def test_solver_history_api_records_success_and_exposes_routes(
             "targets": {"N_total": 20},
             "water_profile": {"mg_per_l": {"Ca": 5}, "osmosis_percent": 10},
             "fertilizers_allowed": ["Compo Basfoliar Top-N SL"],
-            "solver_config": {"solver_model": "mass_nnls"},
+            "solver_config": {"solver_model": "automatic"},
         },
     )
 
@@ -187,9 +187,9 @@ def test_history_write_failure_does_not_fail_successful_solve(api_client: TestCl
             "targets": {"N_total": 20},
             "water_profile": {"mg_per_l": {}, "osmosis_percent": 0},
             "fertilizers_allowed": ["Compo Basfoliar Top-N SL"],
-            "solver_config": {"solver_model": "mass_nnls"},
+            "solver_config": {"solver_model": "automatic"},
         },
     )
 
     assert response.status_code == 200
-    assert response.json()["solver_model"] == "mass_nnls"
+    assert response.json()["solver_model"] == "automatic"

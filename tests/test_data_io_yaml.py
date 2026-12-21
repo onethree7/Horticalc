@@ -141,7 +141,7 @@ def test_recipe_save_rejects_non_finite_numbers(tmp_path: Path) -> None:
 def test_nutrient_solution_persists_solver_priorities(tmp_path: Path) -> None:
     path = tmp_path / "prioritized.yml"
     solver_config = {
-        "solver_model": "hierarchical",
+        "solver_model": "precision",
         "target_priorities": {
             "N_total": {"under": 1, "over": 1},
             "Ca": {"under": 2, "over": 4},

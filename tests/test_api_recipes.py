@@ -72,7 +72,7 @@ def test_recipe_payload_persists_solver_config(api_client: TestClient) -> None:
         "liters": 30,
         "fertilizers": [{"name": "Calcinit", "grams": 4.5}],
         "solver_config": {
-            "solver_model": "hierarchical",
+            "solver_model": "precision",
             "target_priorities": {
                 "N_total": {"under": 1, "over": 1},
                 "Ca": {"under": 2, "over": 3},

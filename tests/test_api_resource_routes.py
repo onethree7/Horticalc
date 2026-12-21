@@ -140,7 +140,7 @@ def test_nutrient_solution_round_trips_directional_solver_priorities(
         "source": "Test",
         "targets_mg_per_l": {"N_total": 160, "Ca": 120},
         "solver_config": {
-            "solver_model": "hierarchical",
+            "solver_model": "precision",
             "target_priorities": {
                 "N_total": {"under": 1, "over": 1},
                 "Ca": {"under": 2, "over": 4},
@@ -174,7 +174,7 @@ def test_nutrient_solution_persists_complete_solver_setup(api_client: TestClient
             "ICL Nova PeKacid 0-60-20": 6,
         },
         "urea_as_nh4": False,
-        "solver_config": {"solver_model": "mass_nnls"},
+        "solver_config": {"solver_model": "automatic"},
     }
 
     save_response = api_client.post("/nutrient-solutions", json=payload)
@@ -332,7 +332,7 @@ def test_nutrient_solution_rejects_invalid_directional_priority(api_client: Test
             "name": "Invalid priority",
             "targets_mg_per_l": {"N_total": 160},
             "solver_config": {
-                "solver_model": "hierarchical",
+                "solver_model": "precision",
                 "target_priorities": {"N_total": {"under": 9}},
             },
         },

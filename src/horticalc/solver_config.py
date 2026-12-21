@@ -10,7 +10,17 @@ from typing import Any
 from .chemistry import ALLOWED_TARGET_KEYS, N_FORM_KEYS
 
 NITROGEN_OBJECTIVE_MODES = ("as_targets", "n_total_only", "n_forms_only")
-SOLVER_MODELS = ("mass_nnls", "hierarchical", "nnls_tuning")
+SOLVER_MODELS = ("automatic", "precision", "nnls_tuning")
+# Saved setups may still name a removed model. Each maps to its closest
+# successor with the objective selection the removed model had hard-coded.
+RETIRED_SOLVER_MODELS: dict[str, dict[str, Any]] = {
+    "hierarchical": {"solver_model": "precision", "nitrogen_objective_mode": "n_total_only"},
+    "mass_nnls": {
+        "solver_model": "nnls_tuning",
+        "nitrogen_objective_mode": "n_total_only",
+        "s_objective_enabled": True,
+    },
+}
 TARGET_PRIORITY_DIRECTIONS = ("under", "over")
 MIN_TARGET_PRIORITY = 0
 MAX_TARGET_PRIORITY = 4
@@ -99,6 +109,20 @@ SOLVER_CONFIG_DEFINITIONS: tuple[dict[str, Any], ...] = (
         "minimum": 0.0,
     },
     {"key": "n_form_priority_weights", "type": "mapping", "default": {}, "ui": False},
+    {
+        "key": "hit_tolerance_percent",
+        "type": "number",
+        "default": 1.0,
+        "minimum": 0.0,
+        "maximum": 100.0,
+    },
+    {"key": "dose_step", "type": "number", "default": 0.0, "minimum": 0.0},
+    {
+        "key": "concentration_limits",
+        "type": "limit_mapping",
+        "default": {},
+        "choices": sorted(ALLOWED_TARGET_KEYS),
+    },
 )
 
 SOLVER_CONFIG_TYPES = {definition["key"]: definition["type"] for definition in SOLVER_CONFIG_DEFINITIONS}
@@ -132,7 +156,7 @@ def add_solver_config_arguments(parser: argparse.ArgumentParser) -> None:
                 default=None,
                 help=f"Override solver_config.{key}",
             )
-        elif definition["type"] in {"mapping", "priority_mapping", "string_list"}:
+        elif definition["type"] in {"mapping", "priority_mapping", "limit_mapping", "string_list"}:
             continue
         else:
             group.add_argument(
@@ -179,7 +203,7 @@ def _coerce_solver_config_value(key: str, value: Any) -> Any:
         return float(value)
     if value_type == "string":
         return str(value)
-    if value_type in {"mapping", "priority_mapping"}:
+    if value_type in {"mapping", "priority_mapping", "limit_mapping"}:
         parsed = json.loads(value) if isinstance(value, str) else value
         if not isinstance(parsed, dict):
             raise ValueError(f"Expected object value for {key}, got {value!r}")
@@ -197,6 +221,13 @@ def _coerce_solver_config_value(key: str, value: Any) -> Any:
     return value
 
 
+def migrate_solver_config(values: Mapping[str, Any]) -> dict[str, Any]:
+    """Replace a removed solver model; every other setting stays as saved."""
+    model = values.get("solver_model")
+    successor = RETIRED_SOLVER_MODELS.get(model) if isinstance(model, str) else None
+    return {**values, **(successor or {})}
+
+
 def validate_solver_config(
     values: Mapping[str, Any] | None,
     *,
@@ -208,7 +239,7 @@ def validate_solver_config(
         raise ValueError("solver_config must be an object")
 
     validated: dict[str, Any] = {}
-    for key, value in values.items():
+    for key, value in migrate_solver_config(values).items():
         if not isinstance(key, str) or key not in SOLVER_CONFIG_TYPES:
             raise ValueError(f"Unknown solver config key: {key}")
         definition = SOLVER_CONFIG_BY_KEY[key]
@@ -271,6 +302,22 @@ def validate_solver_config(
                     validated_directions[direction] = priority
                 priorities[element] = validated_directions
             value = priorities
+        elif value_type == "limit_mapping":
+            if not isinstance(value, Mapping):
+                raise ValueError(f"Invalid solver config value: {key}")
+            limits: dict[str, int | float] = {}
+            for element, limit in value.items():
+                if element not in ALLOWED_TARGET_KEYS:
+                    raise ValueError(f"Invalid {key} key: {element}")
+                if (
+                    not isinstance(limit, (int, float))
+                    or isinstance(limit, bool)
+                    or not math.isfinite(limit)
+                    or limit < 0
+                ):
+                    raise ValueError(f"Invalid {key} value: {element}")
+                limits[element] = limit
+            value = limits
         elif value_type == "string_list":
             if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
                 raise ValueError(f"Invalid solver config value: {key}")

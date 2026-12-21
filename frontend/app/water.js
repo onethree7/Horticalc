@@ -94,7 +94,7 @@ function applyWaterHelpers(values) {
   const hco3FromCo3 = (mgPerL) => {
     const mmCo3 = mm("CO3");
     const mmHco3 = mm("HCO3");
-    return mgPerL && mmCo3 && mmHco3 ? (mgPerL * mmHco3) / mmCo3 : 0;
+    return mgPerL && mmCo3 && mmHco3 ? (mgPerL * mmHco3) / (mmCo3 / 2) : 0;
   };
   const hco3FromCaco3 = (mgPerL) => {
     const mmCaco3 = mm("CaCO3");
@@ -110,7 +110,7 @@ function applyWaterHelpers(values) {
 
   const helperHco3 = hco3FromCo3(values.CO3) + hco3FromCaco3(values.CaCO3) + hco3FromKh(values.KH);
   if (helperHco3 > 0) {
-    values.HCO3 = helperHco3;
+    values.HCO3 = (Number(values.HCO3) || 0) + helperHco3;
     values.CO3 = 0;
     values.CaCO3 = 0;
     values.KH = 0;
@@ -122,7 +122,7 @@ function applyWaterHelpers(values) {
 
   const so4Value = so4FromS(values.S || 0);
   if (so4Value > 0) {
-    values.SO4 = so4Value;
+    values.SO4 = (Number(values.SO4) || 0) + so4Value;
     values.S = 0;
     updatedKeys.add("SO4");
     updatedKeys.add("S");

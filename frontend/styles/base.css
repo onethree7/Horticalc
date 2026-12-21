@@ -344,7 +344,7 @@ main {
 }
 
 .nutrient-grid--summary .ion-n-extra {
-  color: rgb(255 255 255 / 60%);
+  color: var(--app-muted);
   font-size: 0.9em;
 }
 

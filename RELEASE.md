@@ -21,6 +21,10 @@ removes application files and `logs/`.
 
 On a first install, Setup lets the user choose the destination and offers a
 Start Menu shortcut (selected by default) plus an optional desktop shortcut.
+It also offers an unchecked “Install without factory data” option. Selecting it
+omits the bundled fertilizer catalog, water profiles, nutrient solutions, and
+recipes. The molar-mass table remains installed because the application needs it
+to start and calculate nutrient conversions.
 The registered per-user install location is reused for later runs, including
 when a conflicting `/DIR` argument is supplied. Those runs offer installation of
 the bundled version or uninstall; installation preserves the user folder and

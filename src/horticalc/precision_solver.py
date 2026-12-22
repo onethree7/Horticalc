@@ -15,6 +15,10 @@ DOSE_STEP_RADIUS = 2
 TIME_LIMIT_SECONDS = 2.0
 COST_TOLERANCE = 1e-7
 TIE_BREAK_SLACK = 1e-10
+# Below this relative difference a lower mass is numerical noise.
+MASS_TOLERANCE = 1e-6
+# The tie-break slack leaves scaled doses that supply less than this share of any target.
+TRACE_DOSE = 1e-5
 LP_OPTIONS = {"primal_feasibility_tolerance": 1e-10, "dual_feasibility_tolerance": 1e-10}
 HIT_TOLERANCE = 1e-7
 
@@ -55,6 +59,15 @@ class _Problem:
             and np.all(doses <= self.upper * (1.0 + 1e-9))
             and np.all(self.limit_matrix @ doses <= self.limits + 1e-9 * np.maximum(1.0, self.limits))
         )
+
+    def improves(self, candidate: np.ndarray, incumbent: np.ndarray) -> bool:
+        """Prefer a lower cost, then the lower product mass among numerically equal costs."""
+        if not self.feasible(candidate):
+            return False
+        cost_change = self.cost(candidate) - self.cost(incumbent)
+        if abs(cost_change) > COST_TOLERANCE:
+            return cost_change < 0.0
+        return float(self.masses @ candidate) < float(self.masses @ incumbent) * (1.0 - MASS_TOLERANCE)
 
 
 def _linear_doses(problem: _Problem, under_upper: np.ndarray, over_upper: np.ndarray) -> np.ndarray | None:
@@ -208,9 +221,12 @@ def solve_precision(
             # Re-solving with fixed hits removes the integer feasibility tolerance from the doses.
             polished = _linear_doses(problem, under_upper, over_upper)
             for candidate in (polished, mixed[0]):
-                if candidate is not None and problem.feasible(candidate) and problem.cost(candidate) < best_cost:
+                if candidate is not None and problem.improves(candidate, best):
                     best, best_cost = candidate, problem.cost(candidate)
             proven = proven and best_cost <= lower_bound + 1e-5 * max(1.0, best_cost)
+    trimmed = np.where(best < TRACE_DOSE, 0.0, best)
+    if problem.feasible(trimmed) and problem.cost(trimmed) <= best_cost + COST_TOLERANCE:
+        best, best_cost = trimmed, problem.cost(trimmed)
 
     if dose_step > 0.0:
         steps = dose_step * column_scale
@@ -220,7 +236,7 @@ def solve_precision(
         lowest = np.maximum(np.floor(continuous / steps) - DOSE_STEP_RADIUS, 0.0)
         highest = np.minimum(np.ceil(continuous / steps) + DOSE_STEP_RADIUS, np.floor(problem.upper / steps + 1e-9))
         mixed = _mixed_integer(problem, best_cost, steps=steps, step_bounds=(np.minimum(lowest, highest), highest))
-        if mixed is not None and problem.feasible(mixed[0]) and problem.cost(mixed[0]) < best_cost:
+        if mixed is not None and problem.improves(mixed[0], best):
             best, best_cost = mixed[0], problem.cost(mixed[0])
         # The step search is local, so only the continuous bound remains a proof.
         proven = best_cost <= lower_bound + 1e-5 * max(1.0, best_cost)

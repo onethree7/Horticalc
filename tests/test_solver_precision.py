@@ -77,6 +77,45 @@ def test_precision_matches_the_enumerated_global_optimum(seed: int) -> None:
     assert result.lower_bound <= result.cost + 1e-9
 
 
+@pytest.mark.parametrize("seed", range(40))
+def test_precision_uses_the_lighter_of_two_equivalent_products(seed: int) -> None:
+    rng = np.random.default_rng(seed)
+    rows, columns = int(rng.integers(3, 7)), int(rng.integers(2, 5))
+    matrix = rng.uniform(0.0, 1.0, (rows, columns)) * (rng.random((rows, columns)) < 0.6)
+    matrix[0] += 0.1
+    targets = rng.uniform(0.5, 1.5, rows)
+    weights = rng.choice([1.0, 3.0], rows)
+
+    # Every product exists twice with the same nutrient supply, first heavy and then light.
+    result = solve_precision(
+        np.hstack([matrix, matrix]),
+        targets,
+        targets,
+        np.full(2 * columns, np.inf),
+        [(weight, weight) for weight in weights],
+        np.concatenate([np.full(columns, 2.0), np.ones(columns)]),
+        hit_tolerance=0.01,
+    )
+
+    assert np.any(result.doses[columns:] > 0.0)
+    # Exactly zero: the tie-break must not leave traces of the heavy products either.
+    assert np.all(result.doses[:columns] == 0.0)
+
+
+def test_precision_keeps_a_small_dose_that_improves_accuracy() -> None:
+    result = solve_precision(
+        np.ones((1, 1)),
+        np.array([5e-6]),
+        np.ones(1),
+        np.array([np.inf]),
+        [(1.0, 1.0)],
+        np.ones(1),
+        hit_tolerance=0.01,
+    )
+
+    assert result.cost < 1e-7
+
+
 def test_precision_hits_two_targets_instead_of_spreading_the_error() -> None:
     result = _solve(
         {"N_total": 100.0, "S": 100.0, "Fe": 1.0},

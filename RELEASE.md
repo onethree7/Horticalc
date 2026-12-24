@@ -77,8 +77,8 @@ attestation and is not an official release artifact.
 ## Release workflow
 
 `.github/workflows/release.yml` builds both platforms, smoke-tests each packaged
-application, verifies the Linux bundle boundary, exercises the Windows
-installer, creates SHA-256 files and GitHub Artifact Attestations, and publishes
+application, opens its native window on both platforms, verifies the Linux
+bundle boundary, exercises the Windows installer, creates SHA-256 files and GitHub Artifact Attestations, and publishes
 tagged assets only after required jobs pass.
 
 Before tagging a release:

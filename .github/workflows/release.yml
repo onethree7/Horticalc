@@ -212,6 +212,11 @@ jobs:
                   proc.wait(timeout=10)
           PY
 
+      - name: Smoke test native Windows window
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: ./scripts/packaging/smoke_windows_gui.ps1 -AppRoot "${{ matrix.app_dir }}"
+
       - name: Clean smoke-test runtime state
         shell: bash
         run: |

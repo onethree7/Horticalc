@@ -157,6 +157,7 @@ def test_release_builds_include_readme_and_clean_smoke_state() -> None:
     assert "verify_linux_bundle.py" in linux_build
     assert "verify_linux_bundle.py" in release_workflow
     assert "smoke_linux_gui.py" in release_workflow
+    assert "smoke_windows_gui.ps1" in release_workflow
     assert "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2" in release_workflow
     for supported_linux in ("ubuntu:22.04", "ubuntu:24.04", "debian:13", "fedora:44"):
         assert supported_linux in release_workflow

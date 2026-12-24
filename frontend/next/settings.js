@@ -93,7 +93,7 @@ export function openSettings() {
         i18n.setLocale(value);
         save({ locale: value });
         openSettings();
-        document.querySelector("#locale")?.focus();
+        document.querySelector("dialog[open] #locale")?.focus();
       }, { id: "locale" }),
       choice(t("ui.settings.appearance"), THEMES.map((theme) => [theme, theme === "vt" ? t("theme.vtGreen") : t(`ui.settings.${theme}`)]), storageGet(THEME_KEY, "system"), (value) => { setTheme(value); save({ appearance: value }); }),
       choice(t("ui.settings.size"), FALLBACK_UI_SCALES.map((size) => [String(size), `${size} %`]), String(storageGet(SCALE_KEY, 100)), (value) => { setScale(Number(value)); save({ ui_scale: Number(value) }); }),

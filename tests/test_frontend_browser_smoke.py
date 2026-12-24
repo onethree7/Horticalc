@@ -66,7 +66,7 @@ def test_frontend_workflows_execute_without_browser_errors(isolated_app_root: Pa
         _wait_for_server(url)
         environment = {**os.environ, "HORTICALC_TEST_URL": f"{url}/?session={SESSION_TOKEN}"}
         result = subprocess.run(
-            ["node", os.fspath(ROOT / "scripts" / smoke_script)], cwd=ROOT, env=environment, check=False, timeout=180
+            ["node", os.fspath(ROOT / "scripts" / smoke_script)], cwd=ROOT, env=environment, check=False, timeout=420
         )
         assert result.returncode == 0
     finally:

@@ -3,10 +3,12 @@ export const platform = {
   classicInterface: true,
   /** Shown next to the name, for example for a preview. */
   stage: "",
-  /** Address of a guide. Without one, no link to it is shown. */
-  guide: "",
-  /** Runs once after the interface has started. */
-  onStart: () => {},
+  /** Address of the guide. Without one, neither the links nor the welcome are shown. */
+  guide: "https://docs.horticalc.com/",
+  /** Where this browser remembers that the welcome was closed. */
+  welcomeKey: "horticalc.next.welcome",
+  /** Runs when the welcome is closed. */
+  onWelcomed: () => {},
   /** Extra content for the settings sheet. */
   settingsSection: () => null,
 };

@@ -10,6 +10,7 @@ import { createStockView } from "./stock.js";
 import { canUndo, data, doc, endMerge, hasTargets, replaceDoc, result, setVolume, solveNow, start, subscribe, undo, units, waterName } from "./store.js";
 import { fill, formula, h, icon, iconButton, parseNumber, toast } from "./ui.js";
 import { openWater } from "./water.js";
+import { showWelcome } from "./welcome.js";
 
 const { t } = i18n;
 
@@ -162,7 +163,7 @@ start().then(() => {
   started = true;
   active = "mix";
   i18n.setLocale(locale || i18n.getLocale(), { persist: Boolean(locale) });
-  platform.onStart();
+  showWelcome();
 }).catch((error) => {
   host.replaceChildren(h("div", { class: "empty" }, h("h2", {}, t("ui.loadFailed")), h("p", {}, error.message),
     h("button", { type: "button", class: "btn btn-main", onClick: () => window.location.reload() }, t("ui.tryAgain"))));

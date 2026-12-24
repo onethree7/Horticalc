@@ -745,5 +745,11 @@ export default {
   "ui.unit.pound": "Pfund",
   "ui.unit.milliliter": "Milliliter",
   "ui.unit.us_fluid_ounce": "US-Flüssigunze",
-  "ui.unit.imperial_fluid_ounce": "Imperiale Flüssigunze"
+  "ui.unit.imperial_fluid_ounce": "Imperiale Flüssigunze",
+  "ui.welcome.title": "Willkommen bei Horticalc",
+  "ui.welcome.intro": "Füge deine Dünger hinzu und sieh, welche Nährstoffe im Wasser landen. Oder setze Zielwerte und erhalte die Grammzahlen.",
+  "ui.welcome.example": "100 g Yara Tera CALCINIT in 100 L ergeben",
+  "ui.welcome.guideNote": "Die Anleitung (auf Englisch) zeigt dir alles in einem Bild. Du findest sie später in den Einstellungen wieder.",
+  "ui.welcome.check": "Prüfe Dosen, bevor du sie verwendest.",
+  "ui.welcome.start": "Los geht’s"
 };

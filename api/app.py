@@ -280,6 +280,7 @@ class FertilizerPayload(BaseModel):
 
 class PreferencesPayload(BaseModel):
     theme: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
+    welcomed: Optional[bool] = None
     appearance: Optional[Literal["system", "light", "dark", "contrast", "vt"]] = None
     locale: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     ui_scale: Optional[int] = None

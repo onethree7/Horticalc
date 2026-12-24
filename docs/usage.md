@@ -5,6 +5,10 @@ Horticalc opens as a native desktop application in its new interface. The
 the same catalogue, recipes, targets, water analyses and Solver runs. Open it at
 the bottom of **Settings**; its **Configuration** leads back.
 
+On the first start a welcome window explains the idea and links to the
+[guide](https://docs.horticalc.com/), which shows the interface in pictures. The
+guide stays available in the top bar and in **Settings**.
+
 ## Mix
 
 **Mix** holds fertilizers on one side and nutrients on the other.

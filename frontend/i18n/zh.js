@@ -745,5 +745,11 @@ export default {
   "ui.unit.pound": "磅",
   "ui.unit.milliliter": "毫升",
   "ui.unit.us_fluid_ounce": "美制液量盎司",
-  "ui.unit.imperial_fluid_ounce": "英制液量盎司"
+  "ui.unit.imperial_fluid_ounce": "英制液量盎司",
+  "ui.welcome.title": "欢迎使用 Horticalc",
+  "ui.welcome.intro": "添加肥料，查看水中各养分的含量；或设定目标，直接得到用量。",
+  "ui.welcome.example": "100 g Yara Tera CALCINIT 溶于 100 L 水可得",
+  "ui.welcome.guideNote": "指南（英文）用一张图带您了解全部功能，之后可在设置中再次打开。",
+  "ui.welcome.check": "使用前请核对用量。",
+  "ui.welcome.start": "开始使用"
 };

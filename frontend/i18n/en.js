@@ -745,5 +745,11 @@ export default {
   "ui.unit.pound": "Pound",
   "ui.unit.milliliter": "Millilitre",
   "ui.unit.us_fluid_ounce": "US fluid ounce",
-  "ui.unit.imperial_fluid_ounce": "Imperial fluid ounce"
+  "ui.unit.imperial_fluid_ounce": "Imperial fluid ounce",
+  "ui.welcome.title": "Welcome to Horticalc",
+  "ui.welcome.intro": "Add your fertilizers and see which nutrients end up in the water. Or set a target and get the grams.",
+  "ui.welcome.example": "100 g Yara Tera CALCINIT in 100 L gives you",
+  "ui.welcome.guideNote": "The guide shows you around in one picture. You can open it again from the settings.",
+  "ui.welcome.check": "Check doses before you use them.",
+  "ui.welcome.start": "Start mixing"
 };

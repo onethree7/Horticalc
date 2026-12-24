@@ -745,5 +745,11 @@ export default {
   "ui.unit.pound": "Pound",
   "ui.unit.milliliter": "Milliliter",
   "ui.unit.us_fluid_ounce": "US fluid ounce",
-  "ui.unit.imperial_fluid_ounce": "Britse fluid ounce"
+  "ui.unit.imperial_fluid_ounce": "Britse fluid ounce",
+  "ui.welcome.title": "Welkom bij Horticalc",
+  "ui.welcome.intro": "Voeg je meststoffen toe en zie welke nutriënten in het water komen. Of stel een doel in en krijg de grammen.",
+  "ui.welcome.example": "100 g Yara Tera CALCINIT in 100 L geeft",
+  "ui.welcome.guideNote": "De handleiding (in het Engels) laat alles in één afbeelding zien. Je vindt hem later terug in de instellingen.",
+  "ui.welcome.check": "Controleer doses voordat je ze gebruikt.",
+  "ui.welcome.start": "Aan de slag"
 };

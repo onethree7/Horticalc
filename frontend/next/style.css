@@ -273,6 +273,8 @@ a.btn {
 }
 
 .text-btn {
+  display: inline-flex;
+  align-items: center;
   border: 0;
   background: none;
   padding: 4px 2px;
@@ -398,6 +400,7 @@ select.field {
   background: none;
   color: var(--soft);
   font-weight: 550;
+  white-space: nowrap;
 }
 
 .nav button:hover {
@@ -1562,6 +1565,66 @@ select.field {
   padding-inline: 6px;
 }
 
+/* First visit */
+.welcome .sheet-head {
+  padding-top: 18px;
+}
+
+.welcome h2 {
+  font-size: 23px;
+}
+
+.welcome .stack > p:first-child {
+  font-size: 16px;
+}
+
+.welcome-example {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--inset);
+}
+
+.welcome-example dl {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.welcome-example dl > div {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+}
+
+.welcome-example dt {
+  font-weight: 650;
+}
+
+.welcome-example dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.welcome-example dd b {
+  text-align: right;
+}
+
+.welcome-example i {
+  height: 12px;
+  background: var(--fert);
+}
+
+.welcome-example .is-most {
+  width: 77%;
+}
+
+.welcome-example .is-trace {
+  width: 6%;
+}
+
 .sheet-wide {
   width: min(700px, calc(var(--vw) - 32px));
   height: min(820px, calc(var(--vh) - 48px));
@@ -2242,6 +2305,54 @@ select.field {
   }
 }
 
+/* The guide stays in the settings. */
+@container page (width < 1000px) {
+  .brand small, .guide-link {
+    display: none;
+  }
+
+  .brand {
+    align-content: center;
+    margin-right: 4px;
+  }
+
+  .top {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+
+  .nav button {
+    padding-inline: 9px;
+  }
+
+  .top .btn {
+    padding-inline: 11px;
+  }
+}
+
+/* A phone held sideways. The commands and results come before the name. */
+@container page (width < 830px) {
+  .brand, .doc-name, .nav .icon, .metric-npk small {
+    display: none;
+  }
+
+  .top {
+    gap: 4px;
+  }
+
+  .nav button {
+    padding-inline: 6px;
+  }
+
+  .top .btn {
+    padding-inline: 8px;
+  }
+
+  .metrics {
+    justify-content: space-between;
+  }
+}
+
 /* Two narrow panes, e.g. a tablet or half a screen */
 @container page (width < 980px) {
   .metric-camg {
@@ -2287,10 +2398,6 @@ select.field {
 
 /* One pane at a time */
 @container page (width < 780px) {
-  .brand small {
-    display: none;
-  }
-
   .mix {
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   }
@@ -2369,11 +2476,6 @@ select.field {
 }
 
 @container page (width < 700px) {
-  /* Phones have the guide in the settings. */
-  .guide-link {
-    display: none;
-  }
-
   #app {
     grid-template-rows: auto auto minmax(0, 1fr) calc(58px + env(safe-area-inset-bottom));
     background: var(--paper);
@@ -2406,8 +2508,12 @@ select.field {
     font-weight: 700;
   }
 
-  .brand, .top .spacer {
+  .top .spacer {
     display: none;
+  }
+
+  .nav .icon {
+    display: block;
   }
 
   .top {
@@ -2416,6 +2522,7 @@ select.field {
   }
 
   .doc-name {
+    display: block;
     flex: 1;
     max-width: none;
     order: -1;
@@ -2459,10 +2566,6 @@ select.field {
   .metric {
     padding: 5px 9px;
     min-width: 0;
-  }
-
-  .metric-npk small {
-    display: none;
   }
 
   .metric-label {
@@ -2510,6 +2613,11 @@ select.field {
     border-radius: 14px 14px 0 0;
   }
 
+  .sheet.welcome {
+    height: fit-content;
+    max-height: var(--vh);
+  }
+
   .stock .pane-head {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -2553,6 +2661,31 @@ select.field {
 
   .chips .chip {
     padding: 0;
+  }
+}
+
+/* Four commands leave no room for more than two letters of a name. */
+@container page (width < 480px) {
+  .doc-name {
+    display: none;
+  }
+
+  .top {
+    justify-content: flex-end;
+  }
+
+  .segments button {
+    padding-inline: 10px;
+  }
+
+  .pane-foot .check {
+    flex: 1 1 0;
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  .pane-foot .spacer {
+    display: none;
   }
 }
 

@@ -407,6 +407,9 @@ def run_webview(url: str, storage_path: Path, server: uvicorn.Server) -> None:
         zoomable=False,
     )
     configure_activation_handler(focus_window, window)
+    window.events.loaded += lambda: logging.getLogger("horticalc.launcher").info(
+        "Interface loaded from %s", str(window.get_current_url()).partition("?")[0]
+    )
     window.events.closed += lambda: setattr(server, "should_exit", True)
     webview.start(
         gui=selected_renderer(),

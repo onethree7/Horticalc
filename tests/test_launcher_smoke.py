@@ -406,7 +406,7 @@ def test_focus_window_reports_pywebview_activation_failure() -> None:
     assert focus_window(window, "linux") is False
 
 
-def test_run_webview_uses_native_window_without_js_bridge(tmp_path, monkeypatch) -> None:
+def test_run_webview_uses_native_window_without_js_bridge(tmp_path, monkeypatch, caplog) -> None:
     class Event:
         def __init__(self):
             self.handlers = []
@@ -416,8 +416,10 @@ def test_run_webview_uses_native_window_without_js_bridge(tmp_path, monkeypatch)
             return self
 
     closed = Event()
+    loaded = Event()
     window = types.SimpleNamespace(
-        events=types.SimpleNamespace(closed=closed),
+        events=types.SimpleNamespace(closed=closed, loaded=loaded),
+        get_current_url=lambda: "http://127.0.0.1:8000/next/?session=secret",
         native=None,
         restore=lambda: None,
         show=lambda: None,
@@ -431,7 +433,7 @@ def test_run_webview_uses_native_window_without_js_bridge(tmp_path, monkeypatch)
 
     def start(**kwargs):
         observed["start_kwargs"] = kwargs
-        for handler in closed.handlers:
+        for handler in loaded.handlers + closed.handlers:
             handler()
 
     fake_webview = types.SimpleNamespace(settings={}, create_window=create_window, start=start)
@@ -440,8 +442,11 @@ def test_run_webview_uses_native_window_without_js_bridge(tmp_path, monkeypatch)
     monkeypatch.setattr(launcher, "ensure_renderer_available", lambda: None)
     server = types.SimpleNamespace(should_exit=False)
 
-    run_webview("http://127.0.0.1:8000/", tmp_path, server)
+    with caplog.at_level("INFO"):
+        run_webview("http://127.0.0.1:8000/", tmp_path, server)
 
+    assert "Interface loaded from http://127.0.0.1:8000/next/" in caplog.text
+    assert "secret" not in caplog.text
     assert observed["window_kwargs"]["js_api"] is None
     assert observed["window_kwargs"]["width"] == 1280
     assert observed["window_kwargs"]["height"] == 900

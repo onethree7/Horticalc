@@ -93,6 +93,12 @@ def run_gui_smoke(executable: Path, app_root: Path) -> None:
                 45,
                 f'the visible "{WINDOW_TITLE}" window owned by PID {process.pid}',
             )
+            log_path = app_root / "logs" / "launcher.log"
+            wait_until(
+                lambda: f"Interface loaded from http://127.0.0.1:{port}/next/" in log_path.read_text(encoding="utf-8"),
+                30,
+                "the interface in the native window",
+            )
             subprocess.run(["xdotool", "windowminimize", window_id], check=True)
             wait_until(
                 lambda: visible_window_id(process.pid) is None,

@@ -8,7 +8,6 @@ $ErrorActionPreference = "Stop"
 
 $root = (Resolve-Path -LiteralPath $AppRoot).Path
 $log = Join-Path $root "logs/launcher.log"
-$debugPort = 9444
 
 function Wait-Until {
     param([scriptblock]$Condition, [string]$Description, [int]$Seconds = 60)
@@ -18,28 +17,24 @@ function Wait-Until {
         if ($result) { return $result }
         Start-Sleep -Milliseconds 500
     }
-    if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | Write-Output }
+    if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | Write-Host }
     throw "Timed out waiting for $Description."
 }
 
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$debugPort"
+if (Test-Path -LiteralPath $log) { Remove-Item -LiteralPath $log }
 $process = Start-Process -FilePath (Join-Path $root "Horticalc.exe") -WorkingDirectory $root -PassThru
 try {
-    $page = Wait-Until -Description "the interface in the native window" -Condition {
-        try {
-            Invoke-RestMethod -Uri "http://127.0.0.1:$debugPort/json/list" -TimeoutSec 2 |
-                ForEach-Object { $_ } |
-                Where-Object { $_.type -eq "page" -and $_.url -match "/next/$" -and $_.title -eq "Horticalc" }
-        }
-        catch { $null }
-    }
-    Write-Output "Interface loaded: $($page.url)"
+    Wait-Until -Description "the interface in the native window" -Condition {
+        if ($process.HasExited) { throw "Horticalc exited with code $($process.ExitCode)." }
+        (Test-Path -LiteralPath $log) -and
+            (Select-String -LiteralPath $log -Pattern "Interface loaded from http://127\.0\.0\.1:\d+/next/$" -Quiet)
+    } | Out-Null
     Wait-Until -Description "the window title" -Condition {
         $process.Refresh()
         $process.MainWindowTitle -eq "Horticalc GUI"
     } | Out-Null
     if (Select-String -LiteralPath $log -SimpleMatch "[ERROR]" -Quiet) {
-        Get-Content -LiteralPath $log | Write-Output
+        Get-Content -LiteralPath $log | Write-Host
         throw "The launcher reported an error."
     }
     if (-not $process.CloseMainWindow()) { throw "The window did not accept the close request." }
@@ -48,6 +43,5 @@ try {
 }
 finally {
     if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-    Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
 }
 Write-Output "Native Windows window smoke test passed."

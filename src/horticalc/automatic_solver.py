@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.optimize import linprog
+
+from .highs import linprog
 
 # Each curve lists (relative deviation, penalty slope from there on). Slopes
 # must rise so that the problem stays convex and has one global optimum.

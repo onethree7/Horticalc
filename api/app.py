@@ -806,9 +806,7 @@ def fertilizers_usage() -> dict[str, int]:
     return solver_history_fertilizer_usage(_solver_history_path())
 
 
-@app.put("/fertilizers")
-def put_fertilizers(payload: List[FertilizerPayload]) -> dict:
-    _ensure_initialized()
+def _validated_fertilizers(payload: List[FertilizerPayload]) -> Dict[str, Fertilizer]:
     new_ferts: Dict[str, Fertilizer] = {}
     seen_names: set[str] = set()
     for entry in payload:
@@ -840,6 +838,13 @@ def put_fertilizers(payload: List[FertilizerPayload]) -> dict:
             comp=comp,
             solver_max_dose_per_l=entry.solver_max_dose_per_l,
         )
+    return new_ferts
+
+
+@app.put("/fertilizers")
+def put_fertilizers(payload: List[FertilizerPayload]) -> dict:
+    _ensure_initialized()
+    new_ferts = _validated_fertilizers(payload)
 
     global FERTILIZERS
     save_fertilizers(new_ferts)
@@ -1146,9 +1151,7 @@ def calculate(payload: RecipeRequest) -> CalculationResponse:
     return CalculationResponse(**result.to_dict())
 
 
-@app.post("/solve", response_model=SolveResponse)
-def solve(payload: SolveRequest) -> SolveResponse:
-    _ensure_initialized()
+def _solver_inputs(payload: SolveRequest) -> tuple[dict[str, Any], dict[str, Any] | None]:
     water_profile_data: Dict[str, Any] | None = None
     if payload.water_profile:
         water_profile_data = dict(payload.water_profile)
@@ -1177,6 +1180,13 @@ def solve(payload: SolveRequest) -> SolveResponse:
         "urea_as_nh4": payload.urea_as_nh4,
         "solver_config": _validated_solver_config(payload.solver_config),
     }
+    return recipe, water_profile_data
+
+
+@app.post("/solve", response_model=SolveResponse)
+def solve(payload: SolveRequest) -> SolveResponse:
+    _ensure_initialized()
+    recipe, water_profile_data = _solver_inputs(payload)
 
     try:
         result = solve_recipe_data(

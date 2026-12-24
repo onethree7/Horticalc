@@ -54,15 +54,17 @@ function Invoke-ExecutableAndWait {
 
 function Invoke-Setup {
     param(
-        [string]$RequestedInstallRoot = $installRootPath,
+        [string]$RequestedInstallRoot = "",
         [string]$MergeTasks = ""
     )
     $arguments = @(
         "/VERYSILENT"
         "/SUPPRESSMSGBOXES"
         "/NORESTART"
-        "/DIR=$RequestedInstallRoot"
     )
+    if (-not [string]::IsNullOrWhiteSpace($RequestedInstallRoot)) {
+        $arguments += "/DIR=$RequestedInstallRoot"
+    }
     if (-not [string]::IsNullOrWhiteSpace($MergeTasks)) {
         $arguments += "/MERGETASKS=$MergeTasks"
     }
@@ -70,16 +72,17 @@ function Invoke-Setup {
 }
 
 function Test-InstalledApplication {
-    $binary = Join-Path $installRootPath "Horticalc.exe"
+    param([string]$Root = $installRootPath)
+    $binary = Join-Path $Root "Horticalc.exe"
     if (-not (Test-Path -LiteralPath $binary)) {
         throw "Installed executable not found: $binary"
     }
 
     $previousNoGui = $env:HORTICALC_NO_GUI
     $env:HORTICALC_NO_GUI = "1"
-    $process = Start-Process -FilePath $binary -WorkingDirectory $installRootPath -PassThru -WindowStyle Hidden
+    $process = Start-Process -FilePath $binary -WorkingDirectory $Root -PassThru -WindowStyle Hidden
     try {
-        $lockfile = Join-Path $installRootPath "user/horticalc.lock.json"
+        $lockfile = Join-Path $Root "user/horticalc.lock.json"
         $deadline = [DateTime]::UtcNow.AddSeconds(30)
         while (-not (Test-Path -LiteralPath $lockfile) -and [DateTime]::UtcNow -lt $deadline) {
             Start-Sleep -Milliseconds 500
@@ -124,7 +127,7 @@ function Test-InstalledApplication {
 }
 
 Set-Content -LiteralPath $setup -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
-Invoke-Setup
+Invoke-Setup -RequestedInstallRoot $installRootPath
 if (-not (Test-Path -LiteralPath $startMenuShortcut)) {
     throw "Installer did not create the default Start Menu shortcut."
 }
@@ -161,14 +164,7 @@ Set-Content -LiteralPath $webviewStateSentinel -Value "preserve"
 $repairTarget = Join-Path $installRootPath "frontend/index.html"
 Remove-Item -LiteralPath $repairTarget
 
-$conflictingInstallRoot = Join-Path $installParent "Horticalc-conflicting-path"
-if (Test-Path -LiteralPath $conflictingInstallRoot) {
-    throw "Refusing to reuse an existing conflicting-path smoke-test directory."
-}
-Invoke-Setup -RequestedInstallRoot $conflictingInstallRoot -MergeTasks "!startmenuicon,desktopicon"
-if (Test-Path -LiteralPath (Join-Path $conflictingInstallRoot "Horticalc.exe")) {
-    throw "Installer created a second installation when /DIR conflicted with the registered path."
-}
+Invoke-Setup -MergeTasks "!startmenuicon,desktopicon"
 $registeredPath = (Get-ItemProperty -LiteralPath $uninstallRegistryKey -Name InstallLocation).InstallLocation
 $normalizedRegisteredPath = [System.IO.Path]::GetFullPath($registeredPath).TrimEnd([char[]]"\/")
 $normalizedInstallRoot = $installRootPath.TrimEnd([char[]]"\/")
@@ -196,13 +192,42 @@ if (-not (Test-Path -LiteralPath $webviewStateSentinel)) {
     throw "Installer update removed preserved WebView state."
 }
 
-Invoke-Setup -RequestedInstallRoot $conflictingInstallRoot
+Invoke-Setup
 if (Test-Path -LiteralPath $startMenuShortcut) {
     throw "Installer did not preserve the deselected Start Menu task."
 }
 if (-not (Test-Path -LiteralPath $desktopShortcut)) {
     throw "Installer did not preserve the selected desktop task."
 }
+
+# Another folder moves the installation and takes the saved data along.
+$movedInstallRoot = Join-Path $installParent "Horticalc moved"
+if (Test-Path -LiteralPath $movedInstallRoot) {
+    throw "Refusing to reuse an existing moved smoke-test directory."
+}
+Invoke-Setup -RequestedInstallRoot $movedInstallRoot
+if (Test-Path -LiteralPath (Join-Path $installRootPath "Horticalc.exe")) {
+    throw "Moving the installation left the program in its old folder."
+}
+$movedSentinel = Join-Path $movedInstallRoot "user/installer-smoke-sentinel.txt"
+if (-not (Test-Path -LiteralPath $movedSentinel)) {
+    throw "Moving the installation did not take the saved data along."
+}
+if (-not (Test-Path -LiteralPath $sentinel)) {
+    throw "Moving the installation removed the backup in the old folder."
+}
+$registeredPath = (Get-ItemProperty -LiteralPath $uninstallRegistryKey -Name InstallLocation).InstallLocation
+if ([System.IO.Path]::GetFullPath($registeredPath).TrimEnd([char[]]"\/") -ne $movedInstallRoot) {
+    throw "Moving the installation did not register the new folder."
+}
+$shortcutTarget = (New-Object -ComObject WScript.Shell).CreateShortcut($desktopShortcut).TargetPath
+if ($shortcutTarget -ne (Join-Path $movedInstallRoot "Horticalc.exe")) {
+    throw "The desktop shortcut does not follow the moved installation: $shortcutTarget"
+}
+Test-InstalledApplication -Root $movedInstallRoot
+$installRootPath = $movedInstallRoot
+$sentinel = $movedSentinel
+$webviewStateSentinel = Join-Path $movedInstallRoot "user/webview/EBWebView/Default/Local Storage/installer-smoke-state.txt"
 
 $uninstaller = Get-ChildItem -LiteralPath $installRootPath -Filter "unins*.exe" -File |
     Select-Object -First 1

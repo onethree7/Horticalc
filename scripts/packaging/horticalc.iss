@@ -38,7 +38,7 @@ SetupIconFile={#SourceDir}\..\..\assets\horticalc.ico
 CloseApplications=yes
 RestartApplications=no
 UsePreviousAppDir=yes
-DisableDirPage=auto
+DisableDirPage=no
 UsePreviousTasks=yes
 Uninstallable=yes
 CreateUninstallRegKey=yes
@@ -93,6 +93,8 @@ var
   ExistingUninstaller: string;
   ExistingVersion: string;
   ExitAfterUninstall: Boolean;
+  MovedFrom: string;
+  KeepTargetData: Boolean;
 
 function ExistingInstallation: Boolean;
 begin
@@ -106,6 +108,22 @@ begin
     ExistingUninstaller := RemoveQuotes(ExistingUninstaller);
     RegQueryStringValue(HKCU, UninstallKey, 'DisplayVersion', ExistingVersion);
   end;
+end;
+
+function ComparablePath(const Path: string): string;
+begin
+  Result := Lowercase(RemoveBackslashUnlessRoot(ExpandFileName(Path)));
+end;
+
+function UserFolder(const InstallPath: string): string;
+begin
+  Result := AddBackslash(InstallPath) + 'user';
+end;
+
+function MovesInstallation: Boolean;
+begin
+  Result := ExistingInstallFound and
+    (ComparablePath(ExistingInstallPath) <> ComparablePath(WizardDirValue));
 end;
 
 procedure InitializeWizard;
@@ -122,22 +140,90 @@ begin
   ExistingDescription :=
     'Setup found Horticalc ' + ExistingVersion + ' installed at:' + #13#10 +
     ExistingInstallPath + #13#10#13#10 +
-    'Installing this version or uninstalling preserves the user folder and its saved data.';
+    'Installing this version or uninstalling preserves the user folder and its saved data. ' +
+    'You can choose another folder on the next page.';
   MaintenancePage := CreateInputOptionPage(wpWelcome,
     'Horticalc maintenance', 'Choose an installation action',
     ExistingDescription, True, False);
   MaintenancePage.Add('Install Horticalc version {#AppVersion}');
   MaintenancePage.Add('Uninstall Horticalc and close Setup');
   MaintenancePage.SelectedValueIndex := 0;
-  WizardForm.DirEdit.Text := ExistingInstallPath;
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
-  Result := ExistingInstallFound and
-    ((PageID = wpSelectDir) or
-      ((MaintenancePage <> nil) and (PageID = MaintenancePage.ID) and
-        WizardSilent));
+  Result := (MaintenancePage <> nil) and (PageID = MaintenancePage.ID) and
+    WizardSilent;
+end;
+
+function ConfirmMove: Boolean;
+var
+  Question: string;
+begin
+  Result := False;
+  if Pos(ComparablePath(UserFolder(ExistingInstallPath)) + '\', ComparablePath(WizardDirValue) + '\') = 1 then
+  begin
+    SuppressibleMsgBox('Choose a folder outside the user folder of the current installation.',
+      mbError, MB_OK, IDOK);
+    Exit;
+  end;
+  Question := 'Horticalc will move from:' + #13#10 + ExistingInstallPath + #13#10#13#10 +
+    'to:' + #13#10 + WizardDirValue + #13#10#13#10;
+  if DirExists(UserFolder(WizardDirValue)) then
+    Question := Question + 'The new folder already contains saved data, which will be used. ' +
+      'The data of the current installation stays in its user folder.'
+  else
+    Question := Question + 'Your saved data will be copied. The old user folder stays as a backup.';
+  Result := SuppressibleMsgBox(Question + #13#10#13#10 + 'Continue?',
+    mbConfirmation, MB_YESNO, IDYES) = IDYES;
+end;
+
+procedure RegisterExtraCloseApplicationsResources;
+begin
+  if MovesInstallation then
+    RegisterExtraCloseApplicationsResource(False, AddBackslash(ExistingInstallPath) + 'Horticalc.exe');
+end;
+
+{ Remove the program from its old folder first: both share one uninstall entry. }
+procedure LeaveOldFolder;
+var
+  ResultCode: Integer;
+begin
+  KeepTargetData := DirExists(UserFolder(WizardDirValue));
+  if FileExists(ExistingUninstaller) then
+  begin
+    if not Exec(ExistingUninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART',
+      ExistingInstallPath, SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    begin
+      SuppressibleMsgBox('Horticalc could not be removed from its current folder, so nothing was changed:' + #13#10 +
+        ExistingInstallPath, mbCriticalError, MB_OK, IDOK);
+      Abort;
+    end;
+  end;
+  MovedFrom := ExistingInstallPath;
+end;
+
+procedure CopySavedData;
+var
+  ResultCode: Integer;
+begin
+  if (MovedFrom = '') or KeepTargetData or not DirExists(UserFolder(MovedFrom)) then
+    Exit;
+  { Robocopy reports success with exit codes below 8. }
+  if not Exec(ExpandConstant('{sys}\robocopy.exe'),
+    AddQuotes(UserFolder(MovedFrom)) + ' ' + AddQuotes(UserFolder(ExpandConstant('{app}'))) +
+    ' /E /R:2 /W:1 /XF horticalc.lock.json /XD Cache "Code Cache" GPUCache',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode >= 8) then
+    SuppressibleMsgBox('Your saved data could not be copied completely. It is still in:' + #13#10 +
+      UserFolder(MovedFrom), mbError, MB_OK, IDOK);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssInstall) and MovesInstallation then
+    LeaveOldFolder
+  else if CurStep = ssPostInstall then
+    CopySavedData;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -145,8 +231,11 @@ var
   ResultCode: Integer;
 begin
   Result := True;
-  if ExistingInstallFound then
-    WizardForm.DirEdit.Text := ExistingInstallPath;
+  if (CurPageID = wpSelectDir) and MovesInstallation then
+  begin
+    Result := ConfirmMove;
+    Exit;
+  end;
   if (MaintenancePage = nil) or (CurPageID <> MaintenancePage.ID) or
     (MaintenancePage.SelectedValueIndex <> 1) then
     Exit;

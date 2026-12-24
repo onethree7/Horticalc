@@ -216,6 +216,8 @@ async function appearance(page) {
     }
     await page.goto(new globalThis.URL("/", baseUrl).href);
     await page.locator('a[href="/next/"]').waitFor({ state: "attached" });
+    const icon = await page.locator('link[rel="icon"]').evaluate((link) => link.href);
+    assert.ok((await page.request.get(icon)).ok(), "The classic interface has a site icon");
     assert.deepStrictEqual(errors, [], "The browser reports no errors");
   } finally {
     await browser.close();

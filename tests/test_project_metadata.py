@@ -90,7 +90,7 @@ def test_release_builds_include_readme_and_clean_smoke_state() -> None:
     assert "PrivilegesRequired=lowest" in installer_script
     assert "CloseApplications=yes" in installer_script
     assert "RestartApplications=no" in installer_script
-    assert "DisableDirPage=auto" in installer_script
+    assert "DisableDirPage=no" in installer_script
     assert "UsePreviousAppDir=yes" in installer_script
     assert "UsePreviousTasks=yes" in installer_script
     assert "Uninstallable=yes" in installer_script
@@ -111,7 +111,7 @@ def test_release_builds_include_readme_and_clean_smoke_state() -> None:
     assert "Install Horticalc version {#AppVersion}" in installer_script
     assert "Repair Horticalc" not in installer_script
     assert "Uninstall Horticalc and close Setup" in installer_script
-    assert "WizardForm.DirEdit.Text := ExistingInstallPath" in installer_script
+    assert "Your saved data will be copied" in installer_script
     assert "The registered Horticalc uninstaller could not be found" in installer_script
     assert "ExitAfterUninstall := True" in installer_script
     install_delete = installer_script.split("[InstallDelete]", 1)[1].split("[Files]", 1)[0]
@@ -128,7 +128,7 @@ def test_release_builds_include_readme_and_clean_smoke_state() -> None:
     assert "Installer update left stale WebView cache" in installer_smoke
     assert "Installer update removed preserved WebView state" in installer_smoke
     assert "Installer repair did not restore a missing application file" in installer_smoke
-    assert "Installer created a second installation" in installer_smoke
+    assert "Moving the installation did not take the saved data along" in installer_smoke
     assert "Installer did not preserve the selected desktop task" in installer_smoke
     assert "Uninstaller did not remove logs" in installer_smoke
     assert 'app_root / "LICENSE"' in release_workflow

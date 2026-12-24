@@ -14,8 +14,9 @@ warning. Setup updates preserve saved data and settings, while uninstall
 preserves user/ and removes logs/. Setup updates clear only WebView's HTTP and
 code caches so the updated interface loads immediately. A first install allows
 the destination to be changed and offers Start Menu and desktop shortcuts.
-Running Setup again reuses that destination and offers installation of the
-bundled version (including reinstall or upgrade/downgrade) or uninstall. The
+Running Setup again offers installation of the bundled version (including
+reinstall or upgrade/downgrade) or uninstall. Choosing another folder moves the
+program and copies user/ along; the old user/ stays as a backup. The
 ZIP remains the fully supported portable alternative.
 
 Windows portable ZIP: before extracting, right-click the downloaded ZIP, open

@@ -204,8 +204,8 @@ begin
     if not Exec(ExistingUninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART',
       ExistingInstallPath, SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
     begin
-      SuppressibleMsgBox('Horticalc could not be removed from its current folder, so nothing was changed:' +
-        #13#10 + ExistingInstallPath, mbCriticalError, MB_OK, IDOK);
+      SuppressibleMsgBox('Horticalc could not be removed from its current folder, so nothing was changed:' + #13#10 +
+        ExistingInstallPath, mbCriticalError, MB_OK, IDOK);
       Abort;
     end;
   end;

@@ -8,7 +8,7 @@ import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Literal, Optional
 from uuid import uuid4
 
 import yaml
@@ -78,6 +78,7 @@ from horticalc.solver_history import (
     clear_solver_history,
     set_solver_history_pinned,
     solver_history_entry,
+    solver_history_fertilizer_usage,
     solver_history_summaries,
     trim_solver_history,
 )
@@ -198,10 +199,10 @@ def _is_desktop_route(path: str) -> bool:
 
 @app.middleware("http")
 async def desktop_session(request: Request, call_next):
-    if request.method == "GET" and request.url.path == "/" and "session" in request.query_params:
+    if request.method == "GET" and request.url.path in {"/", "/next/"} and "session" in request.query_params:
         if not validate_activation_token(request.query_params["session"]):
             return JSONResponse(status_code=403, content={"detail": "Invalid desktop session"})
-        response = RedirectResponse(url="/", status_code=303)
+        response = RedirectResponse(url=request.url.path, status_code=303)
         response.set_cookie(
             SESSION_COOKIE_NAME,
             request.query_params["session"],
@@ -226,7 +227,7 @@ async def security_headers(request: Request, call_next):
     response = await call_next(request)
     if request.method in {"GET", "HEAD"} and (
         request.url.path in {"/", "/index.html", "/request_gate.js"}
-        or request.url.path.startswith(("/app/", "/i18n/", "/styles/"))
+        or request.url.path.startswith(("/app/", "/i18n/", "/styles/", "/next/"))
     ):
         response.headers["Cache-Control"] = "no-cache"
     response.headers["Content-Security-Policy"] = (
@@ -279,6 +280,7 @@ class FertilizerPayload(BaseModel):
 
 class PreferencesPayload(BaseModel):
     theme: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
+    appearance: Optional[Literal["system", "light", "dark", "contrast", "vt"]] = None
     locale: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
     ui_scale: Optional[int] = None
     default_liters: Optional[FiniteFloat] = Field(default=None, gt=0)
@@ -338,6 +340,7 @@ class SolveRequest(BaseModel):
     fixed_grams: Dict[str, FiniteFloat] = Field(default_factory=dict, max_length=MAX_MAPPING_ITEMS)
     urea_as_nh4: bool = False
     solver_config: Dict[str, Any] = Field(default_factory=dict, max_length=MAX_MAPPING_ITEMS)
+    record_history: bool = True
 
 
 class SolveFertilizerEntry(BaseModel):
@@ -797,6 +800,11 @@ def fertilizers() -> List[dict]:
     ]
 
 
+@app.get("/fertilizers/usage")
+def fertilizers_usage() -> dict[str, int]:
+    return solver_history_fertilizer_usage(_solver_history_path())
+
+
 @app.put("/fertilizers")
 def put_fertilizers(payload: List[FertilizerPayload]) -> dict:
     _ensure_initialized()
@@ -1180,10 +1188,11 @@ def solve(payload: SolveRequest) -> SolveResponse:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     result_data = result.to_dict()
-    try:
-        _record_solver_history(recipe, result_data, water_profile_data)
-    except Exception:
-        logger.exception("Unable to record successful solver run")
+    if payload.record_history:
+        try:
+            _record_solver_history(recipe, result_data, water_profile_data)
+        except Exception:
+            logger.exception("Unable to record successful solver run")
 
     return SolveResponse(**result_data)
 

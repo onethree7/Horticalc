@@ -489,7 +489,7 @@ def main() -> None:
 
         storage_path = webview_storage_path(root)
         storage_path.mkdir(parents=True, exist_ok=True)
-        url = f"http://127.0.0.1:{port}/?session={activation_token}"
+        url = f"http://127.0.0.1:{port}/next/?session={activation_token}"
         logger.info("Opening native desktop window with %s.", selected_renderer())
         try:
             run_webview(url, storage_path, server)

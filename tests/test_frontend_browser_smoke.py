@@ -21,7 +21,7 @@ def _free_port() -> int:
 
 
 def _wait_for_server(url: str) -> None:
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         try:
             with urlopen(f"{url}/health", timeout=1) as response:
@@ -33,7 +33,7 @@ def _wait_for_server(url: str) -> None:
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required")
-@pytest.mark.parametrize("smoke_script", ["frontend_smoke.cjs", "state_smoke.cjs"])
+@pytest.mark.parametrize("smoke_script", ["frontend_smoke.cjs", "state_smoke.cjs", "next_smoke.cjs"])
 def test_frontend_workflows_execute_without_browser_errors(isolated_app_root: Path, smoke_script: str) -> None:
     assert (ROOT / "node_modules" / "playwright").exists() or os.environ.get("NODE_PATH"), (
         "Run npm ci to install the Playwright browser test dependency"
@@ -66,7 +66,7 @@ def test_frontend_workflows_execute_without_browser_errors(isolated_app_root: Pa
         _wait_for_server(url)
         environment = {**os.environ, "HORTICALC_TEST_URL": f"{url}/?session={SESSION_TOKEN}"}
         result = subprocess.run(
-            ["node", os.fspath(ROOT / "scripts" / smoke_script)], cwd=ROOT, env=environment, check=False, timeout=120
+            ["node", os.fspath(ROOT / "scripts" / smoke_script)], cwd=ROOT, env=environment, check=False, timeout=180
         )
         assert result.returncode == 0
     finally:

@@ -109,3 +109,27 @@ def test_only_the_precision_model_is_marked_experimental_in_every_locale() -> No
         assert marker in catalog["solver.modelPrecisionHint"].casefold(), locale
         assert marker not in catalog["solver.model.nnlsTuning"].casefold(), locale
         assert marker not in catalog["solver.modelNnlsTuningHint"].casefold(), locale
+
+
+def _next_sources() -> str:
+    return "\n".join(path.read_text(encoding="utf-8") for path in sorted(frontend_path("next").glob("*.js")))
+
+
+def test_interface_texts_exist_and_are_used() -> None:
+    catalog = _catalog("en")
+    sources = _next_sources()
+    mentioned = set(re.findall(r'"((?:[a-z]+\.)+[A-Za-z_]\w*)"', sources))
+    prefixes = tuple(re.findall(r"`(ui\.[\w.]*)\$\{", sources))
+    used = {key for key in mentioned if key.split(".")[0] in {name.split(".")[0] for name in catalog}}
+
+    assert used <= set(catalog), sorted(used - set(catalog))
+    unused = {key for key in catalog if key.startswith("ui.") and key not in mentioned and not key.startswith(prefixes)}
+    assert not unused, sorted(unused)
+
+
+def test_interface_texts_keep_their_placeholders_in_every_locale() -> None:
+    catalogs = {locale: _catalog(locale) for locale in LOCALES}
+    for key, text in catalogs["en"].items():
+        expected = sorted(re.findall(r"\{(\w+)\}", text))
+        for locale in LOCALES:
+            assert sorted(re.findall(r"\{(\w+)\}", catalogs[locale][key])) == expected, (locale, key)

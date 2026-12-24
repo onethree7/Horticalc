@@ -5,6 +5,7 @@ import logging
 import os
 import tempfile
 import threading
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -181,6 +182,16 @@ def solver_history_summaries(path: Path) -> list[dict[str, Any]]:
             }
         )
     return summaries
+
+
+def solver_history_fertilizer_usage(path: Path) -> dict[str, int]:
+    """Count the recorded runs in which each fertilizer received a dose."""
+    usage: Counter[str] = Counter()
+    for entry in load_solver_history(path):
+        result = entry.get("result") if isinstance(entry.get("result"), dict) else {}
+        doses = [item for item in result.get("fertilizers") or [] if isinstance(item, dict)]
+        usage.update({str(item.get("name")) for item in doses if item.get("name") and (item.get("grams") or 0) > 0})
+    return dict(usage.most_common())
 
 
 def solver_history_entry(path: Path, entry_id: str) -> dict[str, Any] | None:

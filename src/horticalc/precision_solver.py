@@ -6,7 +6,9 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, linprog, milp
+from scipy.optimize import Bounds, LinearConstraint
+
+from .highs import linprog, milp
 
 # A missed target costs as much as this much additional relative deviation.
 MISS_PENALTY = 0.25

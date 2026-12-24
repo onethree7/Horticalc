@@ -25,10 +25,12 @@ It also offers an unchecked “Install without factory data” option. Selecting
 omits the bundled fertilizer catalog, water profiles, nutrient solutions, and
 recipes. The molar-mass table remains installed because the application needs it
 to start and calculate nutrient conversions.
-The registered per-user install location is reused for later runs, including
-when a conflicting `/DIR` argument is supplied. Those runs offer installation of
-the bundled version or uninstall; installation preserves the user folder and
-saved data, while uninstall removes the application and shortcuts but preserves
+Later runs offer installation of the bundled version or uninstall. Installation
+suggests the registered folder and lets the user choose another one: the program
+then moves, `user/` is copied to the new folder and stays in the old one as a
+backup. Saved data that already exists in the new folder is used as it is.
+Silent runs behave the same: without `/DIR` they keep the folder, with `/DIR`
+they move. Uninstall removes the application and shortcuts but preserves
 `user/`.
 
 ### Beta releases

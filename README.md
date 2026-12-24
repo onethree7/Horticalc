@@ -25,7 +25,7 @@ will mix the batch.
 
 > **Beta:** this branch holds the new interface. It joins Calculator and Solver
 > in one view and is available as a
-> [pre-release](https://github.com/onethree7/Horticalc/releases/tag/v0.8.0b1)
+> [pre-release](https://github.com/onethree7/Horticalc/releases/tag/v0.8.0b2)
 > that installs beside the current version. See [Using Horticalc](docs/usage.md).
 
 ![New interface with fertilizer doses, nutrient targets, and ion balance](assets/screenshots/mix.png)

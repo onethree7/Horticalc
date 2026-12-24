@@ -2,7 +2,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$SetupPath,
     [Parameter(Mandatory = $true)]
-    [string]$InstallRoot
+    [string]$InstallRoot,
+    [Parameter(Mandatory = $true)]
+    [string]$Version
 )
 
 $ErrorActionPreference = "Stop"
@@ -16,12 +18,16 @@ $installRootPath = [System.IO.Path]::GetFullPath($InstallRoot)
 if (Test-Path -LiteralPath $installRootPath) {
     throw "Refusing to reuse an existing installer smoke-test directory."
 }
-$uninstallRegistryKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{50DF7813-DAE5-4976-8B13-6D677CF44660}_is1"
+# The names below follow horticalc.iss: a beta is installed beside the stable release.
+$isBeta = $Version -match "b"
+$appTitle = if ($isBeta) { "Horticalc Beta" } else { "Horticalc" }
+$appGuid = if ($isBeta) { "8C0E6B52-6F1D-4C39-9A57-3E2B7D94A1F6" } else { "50DF7813-DAE5-4976-8B13-6D677CF44660" }
+$uninstallRegistryKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{$appGuid}_is1"
 if (Test-Path -LiteralPath $uninstallRegistryKey) {
     throw "Refusing to run the installer smoke test while Horticalc is already registered for this user."
 }
-$startMenuShortcut = Join-Path ([Environment]::GetFolderPath("Programs")) "Horticalc/Horticalc.lnk"
-$desktopShortcut = Join-Path ([Environment]::GetFolderPath("Desktop")) "Horticalc.lnk"
+$startMenuShortcut = Join-Path ([Environment]::GetFolderPath("Programs")) "$appTitle/$appTitle.lnk"
+$desktopShortcut = Join-Path ([Environment]::GetFolderPath("Desktop")) "$appTitle.lnk"
 
 function Invoke-ExecutableAndWait {
     param(

@@ -1,10 +1,93 @@
 # Using Horticalc
 
-Horticalc opens as a native desktop application. Calculator, Solver, water
-analysis, fertilizer editing and stock preparation share the same batch volume,
-water, fertilizer catalogue, units, and saved profiles.
+Horticalc opens as a native desktop application in its new interface. The
+[classic interface](#classic-interface) is part of the same application and uses
+the same catalogue, recipes, targets, water analyses and Solver runs. Open it at
+the bottom of **Settings**; its **Configuration** leads back.
 
-## Calculator
+## Mix
+
+**Mix** holds fertilizers on one side and nutrients on the other.
+
+1. Set the batch volume and the water in the bar at the top.
+2. Add products. The field lists the ones you use most, and **Browse** compares
+   all declared contents and filters by nutrient or brand.
+3. Enter doses, or enter nutrient targets in mg/L and choose **Solve doses**.
+
+With targets set, a dose you type or change with the plus and minus buttons is
+held, shown by a closed lock. The Solver sets the remaining doses. Clear the
+checkbox of a product to leave it out without removing it. **Follow changes**
+solves again after every edit; only **Solve doses** adds a run to the history.
+
+Every bar ends at the target of its nutrient. Beyond it the scale is compressed,
+and from twice the target the difference is shown as a factor. Main nutrients
+count as on target within 3 %, trace elements have more room. Hover a bar to see
+what comes from the water and from each product, and a difference to see its
+limit. Select **Off by** to switch between percent and mg/L. Select a nutrient
+symbol to find products that contain it.
+
+**Use as targets** turns the values of the current mix into targets, for example
+to rebuild a product line with other fertilizers. **Details** shows the ion
+balance, EC, ratios of your choice and oxide forms. **Copy** puts the mix on the
+clipboard as text.
+
+**New** starts an empty mix and keeps the water and batch volume. **Undo** takes
+back up to 100 edits.
+
+### Solver settings
+
+The settings button beside **Follow changes** selects the Solver model.
+**Automatic** needs no further settings. **Precision** adds priorities, a scale
+step and a limit for NH4-N; **NNLS + tuning** offers manual tuning. The models
+are described in [Solver](solver.md).
+
+## Open and save
+
+**Open** lists recipes, targets and Solver runs. A star keeps an entry at the
+top and protects a Solver run from being deleted with older ones. **Save** stores
+the mix as a recipe, or its targets, optionally with products, held doses, batch,
+water and Solver settings. Edited water values have to be saved as a water
+analysis first.
+
+## Water
+
+Select the water in the top bar to load, edit or save an analysis. Values
+describe the water before it is mixed with RO water. **RO share** is the
+percentage of the batch that counts as mineral-free. The lower part converts
+hardness, carbonate or sulfur from a report and shows what the water brings to
+the finished batch.
+
+## Stock
+
+**Stock solutions** plans concentrates from the current mix and follows its
+changes. Set bottle size and strength per tank and choose the tank of each
+product, or **Direct** for an addition to the final batch. Check the notes on
+mixing risks against the product instructions; calculated amounts do not confirm
+storage stability. **Copy plan** is available once every product has a tank and
+each tank holds enough for the batch.
+
+## Catalog
+
+**List** opens one product at a time. **Table** edits many at once: contents are
+percentages, Enter moves down, and cells copied from a spreadsheet can be pasted.
+Changed cells are highlighted and nothing is stored before **Save changes**.
+Changes are written as user overrides, so the shipped catalogue is not modified.
+
+## Settings
+
+Settings hold language, appearance, interface size, units and the number of
+Solver runs to keep. In the desktop window, `Ctrl`+`+`, `Ctrl`+`-` and `Ctrl`
+with the mouse wheel change the interface size; `Ctrl`+`0` returns to 100%.
+Language and interface size are shared with the classic interface. Appearance is
+separate from its themes.
+
+## Classic interface
+
+Calculator, Solver, water analysis, fertilizer editing and stock preparation
+share the same batch volume, water, fertilizer catalogue, units, and saved
+profiles.
+
+### Calculator
 
 Use **Calculator** when fertilizer doses are already known.
 
@@ -43,7 +126,7 @@ Set your water analysis before using a recipe with the neutral default water.
 Sources and remaining imports are described in
 [Manufacturer imports](data-formats.md#manufacturer-imports).
 
-## Stock solutions
+### Stock solutions
 
 Calculate a recipe, then open **Stock solutions** in the main menu directly
 below **Calculator**. Without a calculated recipe, preparation shows a prompt
@@ -104,7 +187,7 @@ capacity. Other recipe or preparation edits make the sheet stale; choose
 **Update plan** before using or exporting new quantities.
 The feature plans preparation; it does not track bottles already mixed.
 
-## Water analysis
+### Water analysis
 
 Use **Water analysis** to load, edit, and save the water used by Calculator and
 Solver. Values describe the source water before reverse-osmosis mixing.
@@ -120,7 +203,7 @@ The **RO-water proportion** is the percentage of the final batch modelled as
 pure RO water with `0 mg/L` dissolved input. At 25%, Horticalc uses 75% of every
 entered source-water concentration.
 
-## Fertilizer editor
+### Fertilizer editor
 
 Use **Fertilizer editor** to search and edit the effective catalogue. Composition
 values are entered as percentages: enter `14` for 14%. CSV and API composition
@@ -136,7 +219,7 @@ value means unlimited; `0` prevents variable selection while still allowing a
 fixed dose. Changes are written as user overrides, so the shipped catalogue is
 not modified.
 
-## Solver
+### Solver
 
 Use **Solver** when nutrient targets are known but fertilizer doses are not.
 
@@ -166,7 +249,7 @@ The target-profile star is independent of recipe favorites. Delete is available
 only for user-saved recipes and target profiles. Deleting a user override of a
 shipped profile reveals the shipped profile again.
 
-## Solver history
+### Solver history
 
 Successful API Solver runs appear in the collapsible history card. Select a row
 to inspect or restore its inputs; restoring does not run the Solver. A star pins
@@ -177,7 +260,7 @@ but stops normal history recording.
 Closing a history dialog or opening another run discards pending responses for
 the old dialog. Copy and Restore use the run currently displayed.
 
-## Preferences and languages
+### Preferences and languages
 
 Configuration controls volume, solid-dose and liquid-dose display units, theme,
 language, UI scale, and Solver-history retention. Use `Ctrl`+`+` and `Ctrl`+`-`

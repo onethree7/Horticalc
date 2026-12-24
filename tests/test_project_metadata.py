@@ -57,6 +57,8 @@ def test_pyproject_packages_app_assets_for_wheel_installs() -> None:
     assert data_files["frontend/app"] == ["frontend/app/*.js"]
     assert "frontend/i18n/*.js" in data_files["frontend/i18n"]
     assert data_files["frontend/styles"] == ["frontend/styles/*.css"]
+    assert set(data_files["frontend/next"]) == {f"frontend/next/*.{kind}" for kind in ("html", "js", "css", "svg")}
+    assert data_files["frontend/next/fonts"] == ["frontend/next/fonts/*"]
     assert "data/*.csv" in data_files["data"]
     assert "data/water_profiles/*.yml" in data_files["data/water_profiles"]
     assert "data/nutrient_solutions/*.yml" in data_files["data/nutrient_solutions"]
@@ -86,7 +88,12 @@ def test_release_builds_include_readme_and_clean_smoke_state() -> None:
     assert 'Join-Path $repoRoot "LICENSE"' in windows_build
     assert 'cp "$repo_root/LICENSE" "$app_root/LICENSE"' in linux_build
     assert "50DF7813-DAE5-4976-8B13-6D677CF44660" in installer_script
-    assert "DefaultDirName={localappdata}\\Programs\\Horticalc" in installer_script
+    assert "DefaultDirName={localappdata}\\Programs\\{#AppTitle}" in installer_script
+    assert '#define AppTitle "Horticalc Beta"' in installer_script
+    for guid in ("50DF7813-DAE5-4976-8B13-6D677CF44660", "8C0E6B52-6F1D-4C39-9A57-3E2B7D94A1F6"):
+        assert guid in installer_script
+        assert guid in installer_smoke
+    assert "prerelease: ${{ contains(github.ref_name, 'b') }}" in release_workflow
     assert "PrivilegesRequired=lowest" in installer_script
     assert "CloseApplications=yes" in installer_script
     assert "RestartApplications=no" in installer_script
@@ -106,7 +113,7 @@ def test_release_builds_include_readme_and_clean_smoke_state() -> None:
     )
     assert "checkedonce" not in installer_script
     assert "Tasks: startmenuicon" in installer_script
-    assert 'Name: "{autodesktop}\\Horticalc"' in installer_script
+    assert 'Name: "{autodesktop}\\{#AppTitle}"' in installer_script
     assert "Horticalc maintenance" in installer_script
     assert "Install Horticalc version {#AppVersion}" in installer_script
     assert "Repair Horticalc" not in installer_script
@@ -236,7 +243,7 @@ def test_windows_release_docs_have_clear_owners() -> None:
 
 
 def test_runtime_package_api_and_cli_versions_match(api_client: TestClient) -> None:
-    assert re.fullmatch(r"\d+\.\d+\.\d+", __version__)
+    assert re.fullmatch(r"\d+\.\d+\.\d+(b\d+)?", __version__)
     assert version("horticalc") == __version__
     assert api_client.get("/health").json()["version"] == __version__
     assert api_client.get("/openapi.json").json()["info"]["version"] == __version__

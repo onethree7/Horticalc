@@ -58,6 +58,14 @@ Python–JavaScript bridge. Feature controllers own their UI state; shared
 transport, formatting, units, and storage helpers remain independent of the
 feature DOM.
 
+The launcher opens the new interface in `frontend/next/`. `store.js` owns the
+document, undo and the calculate and solve cycle; the other modules render it
+and send edits to it. It uses the transport, unit, formatting and translation
+modules of the classic interface in `frontend/index.html`, which stays
+available. Both keep language and interface scale in the shared preferences;
+the new interface stores its colours as `appearance`, separate from `theme`.
+A theme there is one block of custom properties in `frontend/next/style.css`.
+
 Clipboard exports share column alignment and fertilizer-table rendering in
 `frontend/app/formatting.js`, quantity formatting in the unit service and the
 clipboard transport in `frontend/app/notifications.js`. Sidebar ratio rows are

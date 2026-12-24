@@ -31,6 +31,13 @@ the bundled version or uninstall; installation preserves the user folder and
 saved data, while uninstall removes the application and shortcuts but preserves
 `user/`.
 
+### Beta releases
+
+A version such as `0.8.0b1` marks a beta. Its release is published as a
+pre-release, so the latest stable release keeps its place. The Windows installer
+uses its own application ID, `%LocalAppData%\Programs\Horticalc Beta` and
+**Horticalc Beta** shortcuts, and leaves an installed stable version alone.
+
 ## Build locally
 
 Install the release environment using the constraints file.

@@ -1,0 +1,22 @@
+name: Bugbee Utah Hydroponic Dicots 2024
+source: Bugbee and Langenfeld (2024), Utah Hydroponic Solutions, Utah State University
+note: Elemental mg/L calculated from source mmol/L and umol/L values; nitrogen from pH control not included.
+targets_mg_per_l:
+  N_total: 84.0402
+  N_NO3: 84.0402
+  N_NH4: 0.0
+  N_UREA: 0.0
+  P: 12.389505
+  K: 140.75388
+  Ca: 60.117
+  Mg: 19.444
+  S: 25.652
+  Si: 16.851
+  Na: 0.482785
+  Cl: 0.21979
+  Fe: 0.390915
+  Mn: 0.164814
+  Zn: 0.19614
+  Cu: 0.254184
+  B: 0.43244
+  Mo: 0.009596

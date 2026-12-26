@@ -1,0 +1,20 @@
+name: Shiponi and Bernstein 2021 Cannabis Flowering P30
+source: Shiponi and Bernstein (2021), DOI 10.3389/fpls.2021.657323
+note: Elemental mg/L calculated from source mmol/L values; P treatment retained as mg/L.
+targets_mg_per_l:
+  N_total: 174.943683
+  N_NO3: 145.949814
+  N_NH4: 28.993869
+  N_UREA: 0.0
+  P: 30.0
+  K: 100.091648
+  Ca: 119.83322
+  Mg: 34.9992
+  S: 47.13555
+  Cl: 2.127
+  Fe: 1.172745
+  Mn: 0.604318
+  Zn: 0.3269
+  Cu: 0.050837
+  B: 0.097299
+  Mo: 0.028788

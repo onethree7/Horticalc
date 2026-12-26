@@ -1,0 +1,19 @@
+name: De Kreij 2003 Cucumber Open Supply
+source: de Kreij et al. (2003), PPO Brochure 191, supplement 2
+note: Elemental mg/L calculated from source mmol/L and umol/L values.
+targets_mg_per_l:
+  N_total: 241.615575
+  N_NO3: 224.1072
+  N_NH4: 17.508375
+  N_UREA: 0.0
+  P: 38.717202
+  K: 312.7864
+  Ca: 160.312
+  Mg: 33.419375
+  S: 44.089375
+  Fe: 0.837675
+  Mn: 0.54938
+  Zn: 0.3269
+  Cu: 0.04766
+  B: 0.270275
+  Mo: 0.04798

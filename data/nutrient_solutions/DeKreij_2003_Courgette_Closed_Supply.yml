@@ -1,0 +1,19 @@
+name: De Kreij 2003 Courgette Closed Supply
+source: de Kreij et al. (2003), PPO Brochure 191, supplement 2
+note: Elemental mg/L calculated from source mmol/L and umol/L values.
+targets_mg_per_l:
+  N_total: 148.47102
+  N_NO3: 134.46432
+  N_NH4: 14.0067
+  N_UREA: 0.0
+  P: 27.876386
+  K: 205.266075
+  Ca: 70.1365
+  Mg: 30.988875
+  S: 28.8585
+  Fe: 0.55845
+  Mn: 0.54938
+  Zn: 0.3269
+  Cu: 0.063546
+  B: 0.32433
+  Mo: 0.04798

@@ -1,0 +1,19 @@
+name: De Kreij 2003 Aubergine Closed Supply
+source: de Kreij et al. (2003), PPO Brochure 191, supplement 2
+note: Elemental mg/L calculated from source mmol/L and umol/L values.
+targets_mg_per_l:
+  N_total: 178.585425
+  N_NO3: 164.578725
+  N_NH4: 14.0067
+  N_UREA: 0.0
+  P: 30.973762
+  K: 254.13895
+  Ca: 90.1755
+  Mg: 36.4575
+  S: 36.073125
+  Fe: 0.837675
+  Mn: 0.54938
+  Zn: 0.3269
+  Cu: 0.04766
+  B: 0.270275
+  Mo: 0.04798

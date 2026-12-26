@@ -1,5 +1,5 @@
 name: Steiner Universal Nutrient Solution 1984
-source: Rueda-Lopez et al. (2024), table 1, DOI 10.2478/fhort-2024-0017
+source: Steiner (1984); macronutrients from Rueda-Lopez et al. (2024), table 1, DOI 10.2478/fhort-2024-0017; micronutrients from Avila-Juarez et al. (2018), DOI 10.1155/2018/2736070
 targets_mg_per_l:
   N_total: 168.0
   N_NO3: 168.0
@@ -10,9 +10,9 @@ targets_mg_per_l:
   Ca: 180.0
   Mg: 48.0
   S: 112.0
-  Fe: 5.0
+  Fe: 1.33
   Cu: 0.02
   Zn: 0.11
   Mn: 0.62
   B: 0.44
-  Mo: 0.1
+  Mo: 0.048

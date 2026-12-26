@@ -1,0 +1,19 @@
+name: De Kreij 2003 Vegetable Propagation Closed Supply
+source: de Kreij et al. (2003), PPO Brochure 191, supplement 2
+note: Elemental mg/L calculated from source mmol/L and umol/L values.
+targets_mg_per_l:
+  N_total: 252.1206
+  N_NO3: 234.612225
+  N_NH4: 17.508375
+  N_UREA: 0.0
+  P: 38.717202
+  K: 263.913525
+  Ca: 180.351
+  Mg: 72.915
+  S: 80.1625
+  Fe: 1.396125
+  Mn: 0.54938
+  Zn: 0.3269
+  Cu: 0.063546
+  B: 0.378385
+  Mo: 0.04798

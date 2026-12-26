@@ -1,6 +1,6 @@
 name: Sonneveld and Voogt 2009 Tomato Closed-System Supply
-source: Sonneveld and Voogt (2009), table 12.4, DOI 10.1007/978-90-481-2532-6
-note: Elemental mg/L calculated from source mmol/L values.
+source: Sonneveld and Voogt (2009), table 12.4, DOI 10.1007/978-90-481-2532-6; micronutrients from de Kreij et al. (2003), PPO Brochure 191
+note: Elemental mg/L calculated from source mmol/L and umol/L values.
 targets_mg_per_l:
   N_total: 164.578725
   N_NO3: 150.572025
@@ -11,3 +11,9 @@ targets_mg_per_l:
   Ca: 110.2145
   Mg: 24.305
   S: 48.0975
+  Fe: 0.837675
+  Mn: 0.54938
+  Zn: 0.26152
+  Cu: 0.04766
+  B: 0.21622
+  Mo: 0.04798

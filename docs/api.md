@@ -118,7 +118,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/solve `
 The response identifies the model used, proposed doses, objective elements,
 targets, achieved concentrations, errors, and model-specific priority audit
 data. A successful API solve is also recorded in local Solver history when the
-configured retention limit permits it; a history-write failure does not replace
+configured retention limit permits it and `record_history` is not `false`; a history-write failure does not replace
 a valid Solver response.
 
 Canonical API `grams` means grams for solid fertilizers and milliliters for

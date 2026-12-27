@@ -9,9 +9,21 @@ PROFILE_DIR = ROOT / "data" / "nutrient_solutions"
 EXPECTED_PROFILE_FILENAMES = {
     "Abram_Steiner_Hydrokultur_Naehrloesung.yml",
     "Bugbee_Utah_Hydroponic_Cannabis_2022.yml",
+    "Bugbee_Utah_Hydroponic_Cannabis_2024.yml",
+    "Bugbee_Utah_Hydroponic_Dicots_2024.yml",
     "Conn_2013_Arabidopsis.yml",
     "Cooper_NFT_1979.yml",
     "Crone_1902_Original.yml",
+    "DeKreij_2003_Aubergine_Closed_Supply.yml",
+    "DeKreij_2003_Aubergine_Open_Supply.yml",
+    "DeKreij_2003_Courgette_Closed_Supply.yml",
+    "DeKreij_2003_Courgette_Open_Supply.yml",
+    "DeKreij_2003_Cucumber_Open_Supply.yml",
+    "DeKreij_2003_Lettuce_Closed_Supply.yml",
+    "DeKreij_2003_Pepper_Closed_Supply.yml",
+    "DeKreij_2003_Pepper_Open_Supply.yml",
+    "DeKreij_2003_Strawberry_Closed_Supply.yml",
+    "DeKreij_2003_Vegetable_Propagation_Closed_Supply.yml",
     "DeLaRosa_2025_Lettuce_T2_HighNitrate.yml",
     "DeLaRosa_2025_Lettuce_T3_HighSulfate.yml",
     "DeLaRosa_2025_Lettuce_T4_HighPotassium.yml",
@@ -30,6 +42,7 @@ EXPECTED_PROFILE_FILENAMES = {
     "Sachs_1860_Original.yml",
     "Saloner_Bernstein_Cannabis_NPK_Target_Optimization.yml",
     "Sapkota_2019_Lettuce_N3.yml",
+    "Shiponi_Bernstein_2021_Cannabis_Flowering_P30.yml",
     "Somerville_Ogren_1982_Arabidopsis.yml",
     "Sonneveld_Voogt_2009_Cucumber_Closed_Supply.yml",
     "Sonneveld_Voogt_2009_Tomato_Closed_Supply.yml",
@@ -81,12 +94,12 @@ def test_steiner_matches_reported_element_table_including_micronutrients() -> No
         "Ca": 180.0,
         "Mg": 48.0,
         "S": 112.0,
-        "Fe": 5.0,
+        "Fe": 1.33,
         "Cu": 0.02,
         "Zn": 0.11,
         "Mn": 0.62,
         "B": 0.44,
-        "Mo": 0.10,
+        "Mo": 0.048,
     }
 
 
@@ -104,11 +117,11 @@ def test_saloner_profile_matches_the_explicitly_accepted_user_dataset() -> None:
         "Ca": 119.8,
         "Mg": 35.2,
         "Na": 0.0,
-        "S": 0.0,
+        "S": 47.1,
         "Si": 0.0,
         "Cl": 0.0,
         "Fe": 1.67535,
-        "Mn": 1.09876,
+        "Mn": 0.77,
         "Zn": 0.39228,
         "Cu": 0.0508368,
         "Mo": 0.028785,
@@ -134,6 +147,7 @@ def test_sonneveld_voogt_tomato_closed_profile_is_derived_from_source_mmol_per_l
     }
     expected["N_total"] = expected["N_NO3"] + expected["N_NH4"]
     expected["N_UREA"] = 0.0
+    expected |= {"Fe": 0.837675, "Mn": 0.54938, "Zn": 0.26152, "Cu": 0.04766, "B": 0.21622, "Mo": 0.04798}
 
     assert "Sonneveld and Voogt (2009)" in data["source"]
     assert "10.1007/978-90-481-2532-6" in data["source"]

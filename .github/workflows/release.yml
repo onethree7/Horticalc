@@ -212,6 +212,11 @@ jobs:
                   proc.wait(timeout=10)
           PY
 
+      - name: Smoke test native Windows window
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: ./scripts/packaging/smoke_windows_gui.ps1 -AppRoot "${{ matrix.app_dir }}"
+
       - name: Clean smoke-test runtime state
         shell: bash
         run: |
@@ -241,7 +246,8 @@ jobs:
         run: |
           ./scripts/packaging/smoke_windows_installer.ps1 `
             -SetupPath $env:SETUP_PATH `
-            -InstallRoot "${{ runner.temp }}/horticalc-installer-smoke"
+            -InstallRoot "${{ runner.temp }}/horticalc-installer-smoke" `
+            -Version "${{ steps.vars.outputs.package_version }}"
 
       - name: Package artifact (Linux)
         if: matrix.platform == 'linux'
@@ -470,6 +476,7 @@ jobs:
         with:
           name: ${{ steps.release.outputs.name }}
           body_path: ${{ steps.release.outputs.notes_path }}
+          prerelease: ${{ contains(github.ref_name, 'b') }}
           files: |
             release-assets/*.tar.gz
             release-assets/*.tar.gz.sha256

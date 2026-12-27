@@ -407,6 +407,9 @@ def run_webview(url: str, storage_path: Path, server: uvicorn.Server) -> None:
         zoomable=False,
     )
     configure_activation_handler(focus_window, window)
+    window.events.loaded += lambda: logging.getLogger("horticalc.launcher").info(
+        "Interface loaded from %s", str(window.get_current_url()).partition("?")[0]
+    )
     window.events.closed += lambda: setattr(server, "should_exit", True)
     webview.start(
         gui=selected_renderer(),
@@ -489,7 +492,7 @@ def main() -> None:
 
         storage_path = webview_storage_path(root)
         storage_path.mkdir(parents=True, exist_ok=True)
-        url = f"http://127.0.0.1:{port}/?session={activation_token}"
+        url = f"http://127.0.0.1:{port}/next/?session={activation_token}"
         logger.info("Opening native desktop window with %s.", selected_renderer())
         try:
             run_webview(url, storage_path, server)

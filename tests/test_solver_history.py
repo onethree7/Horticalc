@@ -193,3 +193,19 @@ def test_history_write_failure_does_not_fail_successful_solve(api_client: TestCl
 
     assert response.status_code == 200
     assert response.json()["solver_model"] == "automatic"
+
+
+def test_fertilizer_usage_counts_runs_with_a_dose(api_client, tmp_path: Path, monkeypatch) -> None:
+    path = tmp_path / "solver_history.jsonl"
+    monkeypatch.setattr("api.app._solver_history_path", lambda: path)
+    for index, doses in enumerate(({"A": 2.0, "B": 0.0}, {"A": 1.0, "C": 0.5})):
+        entry = {
+            "schema_version": 1,
+            "id": str(index),
+            "created_at": "2026-12-22T00:00:00+00:00",
+            "setup": {},
+            "result": {"fertilizers": [{"name": name, "grams": grams} for name, grams in doses.items()]},
+        }
+        append_solver_history(path, entry, 10)
+
+    assert api_client.get("/fertilizers/usage").json() == {"A": 2, "C": 1}

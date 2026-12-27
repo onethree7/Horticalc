@@ -14,16 +14,25 @@
   #define OutputBaseFilename "horticalc-windows-setup"
 #endif
 
+; A beta installs beside the stable release, with its own folder, data and shortcuts.
+#if Pos("b", AppVersion) > 0
+  #define AppTitle "Horticalc Beta"
+  #define AppGuid "8C0E6B52-6F1D-4C39-9A57-3E2B7D94A1F6"
+#else
+  #define AppTitle "Horticalc"
+  #define AppGuid "50DF7813-DAE5-4976-8B13-6D677CF44660"
+#endif
+
 [Setup]
-AppId={{50DF7813-DAE5-4976-8B13-6D677CF44660}
-AppName=Horticalc
+AppId={{{#AppGuid}}
+AppName={#AppTitle}
 AppVersion={#AppVersion}
 AppPublisher=Horticalc Open Source Project
 AppPublisherURL=https://github.com/onethree7/Horticalc
 AppSupportURL=https://github.com/onethree7/Horticalc/issues
 AppUpdatesURL=https://github.com/onethree7/Horticalc/releases
-DefaultDirName={localappdata}\Programs\Horticalc
-DefaultGroupName=Horticalc
+DefaultDirName={localappdata}\Programs\{#AppTitle}
+DefaultGroupName={#AppTitle}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir={#OutputDir}
@@ -55,8 +64,8 @@ Type: filesandordirs; Name: "{app}\user\webview\EBWebView\Default\Code Cache"
 Type: files; Name: "{app}\Horticalc.exe"
 Type: files; Name: "{app}\README.txt"
 Type: files; Name: "{app}\LICENSE"
-Type: files; Name: "{group}\Horticalc.lnk"; Tasks: not startmenuicon
-Type: files; Name: "{autodesktop}\Horticalc.lnk"; Tasks: not desktopicon
+Type: files; Name: "{group}\{#AppTitle}.lnk"; Tasks: not startmenuicon
+Type: files; Name: "{autodesktop}\{#AppTitle}.lnk"; Tasks: not desktopicon
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "\data\*,\recipes\*"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -73,8 +82,8 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Name: "withoutfactorydata"; Description: "Install without factory data"; GroupDescription: "Application data:"; Flags: unchecked
 
 [Icons]
-Name: "{group}\Horticalc"; Filename: "{app}\Horticalc.exe"; WorkingDir: "{app}"; Tasks: startmenuicon
-Name: "{autodesktop}\Horticalc"; Filename: "{app}\Horticalc.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\{#AppTitle}"; Filename: "{app}\Horticalc.exe"; WorkingDir: "{app}"; Tasks: startmenuicon
+Name: "{autodesktop}\{#AppTitle}"; Filename: "{app}\Horticalc.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Horticalc.exe"; Description: "Launch Horticalc"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
@@ -84,7 +93,7 @@ Type: filesandordirs; Name: "{app}\logs"
 
 [Code]
 const
-  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{50DF7813-DAE5-4976-8B13-6D677CF44660}_is1';
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#AppGuid}}_is1';
 
 var
   MaintenancePage: TInputOptionWizardPage;

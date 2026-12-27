@@ -1,6 +1,12 @@
 let preferenceLoadPromise;
 let preferenceWritePromise = Promise.resolve();
 let preferences = {};
+let transport = (url, options) => fetch(url, options);
+
+/** An embedding can answer requests itself instead of asking the server. */
+export function setTransport(next) {
+  transport = next;
+}
 
 async function responseJson(response, errorMessage) {
   if (!response.ok) {
@@ -15,11 +21,11 @@ async function responseJson(response, errorMessage) {
 }
 
 export async function getJson(url, errorMessage) {
-  return responseJson(await fetch(url), errorMessage);
+  return responseJson(await transport(url), errorMessage);
 }
 
 export async function postJson(url, payload, errorMessage) {
-  const response = await fetch(url, {
+  const response = await transport(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -28,7 +34,7 @@ export async function postJson(url, payload, errorMessage) {
 }
 
 export async function putJson(url, payload, errorMessage, { keepalive = false } = {}) {
-  const response = await fetch(url, {
+  const response = await transport(url, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -38,7 +44,7 @@ export async function putJson(url, payload, errorMessage, { keepalive = false } 
 }
 
 export async function deleteJson(url, errorMessage) {
-  return responseJson(await fetch(url, { method: "DELETE" }), errorMessage);
+  return responseJson(await transport(url, { method: "DELETE" }), errorMessage);
 }
 
 export function loadPreferences() {

@@ -33,6 +33,13 @@ Silent runs behave the same: without `/DIR` they keep the folder, with `/DIR`
 they move. Uninstall removes the application and shortcuts but preserves
 `user/`.
 
+### Beta releases
+
+A version such as `0.8.0b1` marks a beta. Its release is published as a
+pre-release, so the latest stable release keeps its place. The Windows installer
+uses its own application ID, `%LocalAppData%\Programs\Horticalc Beta` and
+**Horticalc Beta** shortcuts, and leaves an installed stable version alone.
+
 ## Build locally
 
 Install the release environment using the constraints file.
@@ -72,8 +79,8 @@ attestation and is not an official release artifact.
 ## Release workflow
 
 `.github/workflows/release.yml` builds both platforms, smoke-tests each packaged
-application, verifies the Linux bundle boundary, exercises the Windows
-installer, creates SHA-256 files and GitHub Artifact Attestations, and publishes
+application, opens its native window on both platforms, verifies the Linux
+bundle boundary, exercises the Windows installer, creates SHA-256 files and GitHub Artifact Attestations, and publishes
 tagged assets only after required jobs pass.
 
 Before tagging a release:

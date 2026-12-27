@@ -452,7 +452,9 @@ async function assertIgnoredObjectives(page, setConfig) {
   await page.locator("#includeSolverSetup").check();
   await page.locator("#profileSelect").selectOption({ label: "Ignored objectives automatic" });
   await page.locator("#loadProfile").click();
-  await page.waitForFunction(() => document.querySelector("#solverConfigModel").value === "automatic");
+  // The reset already selected this model, so only the ignored element shows that the profile has loaded.
+  await page.waitForFunction(() => [...document.querySelectorAll("#solverTargetsTable tbody tr")]
+    .find((row) => row.textContent.trim().startsWith("Cu"))?.querySelector("select")?.value === "0");
   const solved = page.waitForResponse((response) => response.url().endsWith("/solve"));
   await page.locator("#solveBtn").click();
   const response = await solved;

@@ -1,0 +1,20 @@
+name: De Kreij 2003 Lettuce Closed Supply
+source: de Kreij et al. (2003), PPO Brochure 191, supplement 2
+note: Elemental mg/L calculated from source mmol/L and umol/L values; Mn as advised without peat cubes.
+targets_mg_per_l:
+  N_total: 283.635675
+  N_NO3: 266.1273
+  N_NH4: 17.508375
+  N_UREA: 0.0
+  P: 61.947524
+  K: 430.0813
+  Ca: 180.351
+  Mg: 24.305
+  S: 36.073125
+  Si: 14.0425
+  Fe: 2.2338
+  Mn: 0.27469
+  Zn: 0.26152
+  Cu: 0.04766
+  B: 0.32433
+  Mo: 0.04798

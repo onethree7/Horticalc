@@ -106,7 +106,7 @@ export function openSettings() {
       platform.settingsSection(),
       h("h3", {}, t("ui.settings.keyboard")),
       h("dl", { class: "keys" }, keys.map(([key, text]) => h("div", {}, h("dt", {}, key), h("dd", {}, t(text))))),
-      h("p", { class: "muted" }, `Horticalc ${data.version}. `, platform.classicInterface ? h("a", { href: "/" }, t("ui.settings.classic")) : `${platform.stage}. GPL-3.0-or-later.`)),
+      h("p", { class: "muted" }, `${["Horticalc", platform.edition, data.version].filter(Boolean).join(" ")}. `, platform.classicInterface ? h("a", { href: "/" }, t("ui.settings.classic")) : `${platform.stage && `${platform.stage}. `}GPL-3.0-or-later.`)),
   });
 }
 

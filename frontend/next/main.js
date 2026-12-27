@@ -36,8 +36,9 @@ function createChrome() {
   const newButton = h("button", { type: "button", class: "btn new-mix", title: t("ui.newHint"), onClick: startNew }, t("ui.new"));
   const nav = h("nav", { class: "nav", "aria-label": t("ui.nav.main") }, TABS.map((key) =>
     h("button", { type: "button", "data-view": key, onClick: () => show(key) }, icon(key), h("span", {}, t(`ui.nav.${key}`)))));
+  const label = platform.edition ? `${platform.edition} ${data.version}` : platform.stage;
   const top = h("header", { class: "top" },
-    h("span", { class: "brand" }, h("b", {}, "Horticalc"), platform.stage && h("small", {}, platform.stage)), nav, h("span", { class: "spacer" }), name,
+    h("span", { class: "brand" }, h("b", {}, "Horticalc"), label && h("small", {}, label)), nav, h("span", { class: "spacer" }), name,
     newButton,
     h("button", { type: "button", class: "btn", "data-command": "open", onClick: () => openLibrary("recipes") }, t("ui.open")),
     h("button", { type: "button", class: "btn", "data-command": "save", onClick: openSave }, t("ui.save")),

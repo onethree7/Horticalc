@@ -1,7 +1,8 @@
 // Choosing fertilizers without typing: what you use most comes first, filters do the rest.
 import { t } from "../i18n/runtime.js";
 import { data, doc, edit } from "./store.js";
-import { formula, h, matchesAll, openSheet, productName } from "./ui.js";
+import { matchesProduct } from "./substances.js";
+import { describedName, formula, h, openSheet } from "./ui.js";
 
 /**
  * Everything a label can declare. Main nutrients and trace elements form two sets of six, so a narrow
@@ -88,7 +89,7 @@ export function openShelf(nutrient = "") {
       .map(([value, key, label, group]) => h("span", { class: `in-${group}${strong(key)}` }, formula(nameOf(key, label)), " ", h("b", {}, value)));
     if (product.liquid) notes.unshift(h("span", {}, t("ui.liquid")));
     return h("label", { class: `shelf-row${present ? " is-in" : ""}${hasTrace ? " has-trace" : ""}` }, box,
-      h("span", { class: "shelf-name" }, productName(product.name), notes.length > 0 && h("span", { class: "shelf-notes" }, notes.map((note) => [" ", note]))),
+      h("span", { class: "shelf-name" }, describedName(product.name), notes.length > 0 && h("span", { class: "shelf-notes" }, notes.map((note) => [" ", note]))),
       COLUMNS.map(({ key, fields, group }) => h("span", { class: `shelf-value in-${group}${PLACE[key] || ""}${strong(key)}` }, amount(product, fields))));
   }
 
@@ -108,7 +109,7 @@ export function openShelf(nutrient = "") {
     const present = new Set(doc.rows.map((entry) => entry.name));
     const query = search.value.trim();
     const found = data.fertilizers.filter((product) => (!brand || brandOf(product) === brand)
-      && [...wanted].every((key) => content(product, key) > 0) && (!query || matchesAll(product.name, query)));
+      && [...wanted].every((key) => content(product, key) > 0) && (!query || matchesProduct(product.name, query)));
     found.sort((left, right) => (sortKey ? content(right, sortKey) - content(left, sortKey) : 0) || byUse(left, right));
     const familiar = sortKey ? [] : found.filter((product) => uses(product) > 0);
     const rest = sortKey ? found : found.filter((product) => uses(product) === 0);

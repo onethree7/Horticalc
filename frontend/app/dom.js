@@ -197,7 +197,10 @@ export function createSearchableCombobox({
       close();
     }
   });
-  input.addEventListener("blur", () => window.setTimeout(close, 0));
+  // The focus can come straight back. Only a field that stays left closes its list.
+  input.addEventListener("blur", () => window.setTimeout(() => {
+    if (document.activeElement !== input) close();
+  }, 0));
 
   root.appendChild(input);
   return { element: root, destroy: () => close(false) };

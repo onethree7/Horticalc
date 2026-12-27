@@ -1,9 +1,9 @@
 # Using Horticalc
 
-Horticalc opens as a native desktop application in its new interface. The
-[classic interface](#classic-interface) is part of the same application and uses
-the same catalogue, recipes, targets, water analyses and Solver runs. Open it at
-the bottom of **Settings**; its **Configuration** leads back.
+Horticalc opens as a native desktop application. The interface used up to 0.7 is
+still included as the [classic interface](#classic-interface) and uses the same
+catalogue, recipes, targets, water analyses and Solver runs. Open it at the
+bottom of **Settings**; its **Configuration** leads back.
 
 On the first start a welcome window explains the idea and links to the
 [guide](https://docs.horticalc.com/), which shows the interface in pictures. The

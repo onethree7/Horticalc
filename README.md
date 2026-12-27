@@ -10,27 +10,21 @@ the batch volume. Mix directly or prepare concentrated stocks. Save the recipe
 for next time, and share the dose table or stock preparation sheet with whoever
 will mix the batch.
 
-**[Download for Windows or Linux][release]** · [Check a recipe](#first-calculation) · [Adapt a feeding schedule](#adapt-a-feeding-schedule)
+**[Download for Windows or Linux][release]** · **[Try it in your browser][web]** · **[Read the guide][guide]**
 
-- **Calculator** shows the nutrients supplied by your water and fertilizers,
-  including elemental and oxide concentrations, dissolved ions, and NPK ratios.
-- **Solver** finds a combination of your fertilizers that comes close to a
-  published formula or a stage of a manufacturer’s feeding schedule.
-- **Water analysis** lets you account for minerals already in your water and
-  see what changes when you blend it with reverse-osmosis (RO) water.
-- **Solution checks** show the balance between positive and negative ions and
-  estimate electrical conductivity (EC).
-- **Stock preparation** gives you the fertilizer amounts for each stock tank
-  and the volume to draw from each one for the final batch.
+- **Mix** shows doses and nutrients side by side. Enter what you weigh and read
+  what ends up in the water, or enter nutrient targets and let the **Solver**
+  find the doses.
+- **Targets** from published nutrient solutions are included, from Hoagland to
+  current tomato, lettuce, and cannabis formulas.
+- **Water** counts the minerals already in your water and what changes when you
+  blend it with reverse-osmosis (RO) water.
+- **Details** shows the ion balance, the estimated electrical conductivity (EC),
+  ratios, and oxide forms.
+- **Stock solutions** turns the mix into concentrates for two or more tanks.
+- **Catalog** holds about 300 fertilizers. Correct them or add your own.
 
-> **Beta:** this branch holds the new interface. It joins Calculator and Solver
-> in one view and is available as a
-> [pre-release](https://github.com/onethree7/Horticalc/releases/tag/v0.8.0b3)
-> that installs beside the current version. See [Using Horticalc](docs/usage.md).
-
-![New interface with fertilizer doses, nutrient targets, and ion balance](assets/screenshots/mix.png)
-
-![Horticalc Calculator showing the fertilizer doses, dissolved-ion concentrations, and ion balance for a 50 L batch](assets/screenshots/calculator.png)
+![Mix view with five fertilizer doses on the left, nutrients compared with Hoagland targets in the middle, and ion balance and EC on the right](assets/screenshots/mix.png)
 
 ## Quick start
 
@@ -61,47 +55,53 @@ portable archive for your system. `vX.Y.Z` stands for the release version.
 To run from source, see [Contributing](CONTRIBUTING.md). To check a download’s
 checksum or build provenance, see [Verify a download](RELEASE.md#verify-a-download).
 
-## First calculation
+### In the browser
 
-Use **Calculator** when you already know the fertilizer amounts and want to see
-what they supply in the finished solution.
+[www.horticalc.com][web] runs the same calculator without an installation, also
+on a phone.
 
-1. Set the batch volume in **Configuration**.
-2. In **Water analysis**, load your water profile or enter your analysis.
-3. Open **Calculator**, add your fertilizers, and enter the amount of each for the batch.
-4. Choose **Calculate**. Read the nutrient concentrations and estimated EC for
-   the finished mix. Use **Copy to clipboard** to share the dose table and results.
+## First mix
+
+The [guide][guide] explains every step with pictures. In short:
+
+1. Set **Batch** to the volume you want to mix.
+2. Open **Water** and enter your water analysis, or keep **default** for
+   mineral-free water.
+3. Choose **Add a fertilizer**, or compare the declared contents of all products
+   under **Browse**.
+4. Enter the doses. The nutrient concentrations and the EC follow as you type.
+
+![List of fertilizers with their declared nutrient contents in percent](assets/screenshots/browse.png)
 
 ## Adapt a feeding schedule
 
 Say you want to follow the flowering stage of a manufacturer’s feeding schedule,
-but you use different fertilizers. The **Solver** works out which of your
-products to combine, and how much of each to use, to get close to the same
-nutrient mix with your water.
+but you use different fertilizers. The Solver works out which of your products
+to combine, and how much of each to use, to get close to the same nutrient mix
+with your water.
 
-Use the nutrient concentrations for that stage as your targets. If the chart
-only lists doses of the original products, enter that recipe in **Calculator**
-first to see what it supplies. In **Solver**, enter those concentrations or load
-a target profile, select the fertilizers you have, and choose **Run solver**.
-The result gives you a recipe for your batch and shows how closely it matches
-the original formula.
+1. Load a published solution with **Open targets**, or enter the concentrations
+   yourself. If the chart only lists doses of the original products, enter those
+   first and choose **Use as targets**.
+2. Select the fertilizers you have and choose **Solve doses**.
+3. Read the bars. Each one ends at its target, so you see at a glance what falls
+   short and what runs over.
 
-![Solver showing nutrient targets alongside the calculated mix for the selected fertilizers](assets/screenshots/flagship/solver.png)
+A dose you type yourself is held, and the Solver works out the others.
 
 ## Prepare stock solutions
 
-After calculating a recipe, open **Stock solutions**. Set the finished volume
-and concentration factor for each stock, then assign the fertilizers to their
-tanks. The preparation sheet shows what to weigh or measure for each tank and
-how much of each stock to add to your batch. Use **Copy to clipboard** to share
-the sheet.
+**Stock solutions** splits the current mix into tanks. Set the bottle size and
+strength of each tank and see what to weigh for it, how much of it goes into the
+batch, and which products should not meet in a concentrate. **Copy plan** puts
+the whole sheet on your clipboard.
 
-![Horticalc Stock solutions showing fertilizer assignments and preparation quantities for A and B stocks](assets/screenshots/flagship/stock-solutions.png)
+![Stock solutions with the products and amounts for tanks A and B, a mixing note, and preparation steps](assets/screenshots/stock.png)
 
 <details>
-<summary>Calculator theme palette</summary>
+<summary>Dark appearance</summary>
 
-![The Calculator above a strip of color samples from the built-in themes](assets/screenshots/flagship/flagship-calculator.png)
+![The Mix view in the dark appearance](assets/screenshots/mix-dark.png)
 
 </details>
 
@@ -127,7 +127,7 @@ unblock the original ZIP in **Properties**, and extract it again. For other star
 
 ## Documentation
 
-- [Using Horticalc](docs/usage.md)
+- [Guide with pictures][guide] and [Using Horticalc](docs/usage.md)
 - [How the Solver chooses doses](docs/solver.md) and [how EC is estimated](docs/ec.md)
 - [Command-line interface](docs/cli.md) and [HTTP API](docs/api.md)
 - [Data formats](docs/data-formats.md) and [architecture](docs/architecture.md)
@@ -158,3 +158,5 @@ project, [Releases](RELEASE.md) for packaging and verification, and
 Horticalc is licensed under [GPL-3.0-or-later](LICENSE).
 
 [release]: https://github.com/onethree7/Horticalc/releases/latest
+[web]: https://www.horticalc.com/
+[guide]: https://docs.horticalc.com/

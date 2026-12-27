@@ -9,7 +9,8 @@ import { platform } from "./platform.js";
 import { openSolverSettings } from "./settings.js";
 import { byUse, openShelf } from "./shelf.js";
 import { activeRows, calculationPayload, data, doc, edit, endMerge, hasTargets, result, session, setLive, solveNow, units } from "./store.js";
-import { compositionText, copyText, formatDose, formatMg, formula, h, icon, iconButton, matchesAll, productName, toast } from "./ui.js";
+import { byName, isFormula, matchesProduct } from "./substances.js";
+import { compositionText, copyText, describedName, formatDose, formatMg, formula, h, icon, iconButton, productName, toast } from "./ui.js";
 
 const SUGGESTIONS = 8;
 
@@ -60,7 +61,7 @@ function createPicker(onPick) {
     const used = new Set(doc.rows.map((row) => row.name));
     const free = data.fertilizers.filter((entry) => !used.has(entry.name));
     options = query
-      ? free.filter((entry) => matchesAll(entry.name, query)).sort(byUse).slice(0, 40)
+      ? free.filter((entry) => matchesProduct(entry.name, query)).sort((left, right) => byName(query)(left, right) || byUse(left, right)).slice(0, 40)
       : free.filter((entry) => data.usage[entry.name]).sort(byUse).slice(0, SUGGESTIONS);
     if (!options.length && !query) { close(); return; }
     list.replaceChildren(
@@ -68,7 +69,7 @@ function createPicker(onPick) {
       ...options.map((entry, index) => h("li", {
         role: "option", class: "picker-option", "aria-selected": String(index === active),
         onPointerdown: (event) => { event.preventDefault(); pick(entry); },
-      }, productName(entry.name), h("small", {}, formula(compositionText(entry))))),
+      }, describedName(entry.name), h("small", {}, formula(compositionText(entry))))),
       ...(options.length ? [] : [h("li", { class: "picker-empty" }, t("ui.mix.noMatch", { query }))]),
     );
     list.hidden = false;
@@ -142,7 +143,7 @@ function createRow(name, { onLeave, onToggle, focusNext }) {
   const unit = h("span", { class: "unit" });
   const lock = iconButton("unlock", "", () => setMode(name, findRow(name).mode === "lock" ? "auto" : "lock"));
   const remove = iconButton("close", t("ui.mix.removeOf", { name }), () => removeRow(name));
-  const title = h("button", { type: "button", class: "row-name", "aria-expanded": "false", onClick: () => onToggle(name) }, productName(name),
+  const title = h("button", { type: "button", class: "row-name", "aria-expanded": "false", onClick: () => onToggle(name) }, isFormula(name) ? describedName(name) : productName(name),
     missing && h("small", { class: "warn" }, " ", t("ui.mix.missing")));
   const adds = h("p", {});
   const composition = compositionText(data.byName.get(name));

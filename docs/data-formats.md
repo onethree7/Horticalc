@@ -56,6 +56,10 @@ effective product mass (g) = grams × Gewicht
 nutrient concentration (mg/L) = grams × Gewicht × fraction × 1000 / liters
 ```
 
+Product names are keys: recipes refer to them, so they stay as they are. Common
+names in all languages are listed in `frontend/next/substances.js`. They are used
+for searching and shown beside formulas, and never stored.
+
 An empty `SolverMaxDosePerL` is unlimited; `0` excludes a product from variable
 Solver dosing but not from an explicit fixed dose.
 

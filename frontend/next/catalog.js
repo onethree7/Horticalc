@@ -3,7 +3,8 @@ import * as api from "../app/api.js";
 import { t } from "../i18n/runtime.js";
 import { COMPOSITION_LABELS, createCatalogTable, percent } from "./catalog_table.js";
 import { data, doc, edit, setFertilizers } from "./store.js";
-import { compositionText, confirmSheet, fill, formula, h, matchesAll, parseNumber, productName, toast } from "./ui.js";
+import { matchesProduct } from "./substances.js";
+import { compositionText, confirmSheet, describedName, fill, formula, h, parseNumber, toast } from "./ui.js";
 
 const GROUPS = [["nitrogen", ["NO3", "NH4", "UREA"]], ["macro", ["P2O5", "K2O", "CaO", "MgO", "SO4"]], ["trace", ["Fe", "Mn", "Cu", "Zn", "B", "Mo"]], ["other", ["SiO2", "Na2O", "Cl", "CO3", "HCO3"]]];
 const contentLabel = (key) => (key === "UREA" ? t("ui.nutrient.N_UREA") : COMPOSITION_LABELS[key] || key);
@@ -38,9 +39,9 @@ export function createCatalogView(show) {
   }
 
   function renderList() {
-    const found = data.fertilizers.filter((entry) => matchesAll(entry.name, query));
+    const found = data.fertilizers.filter((entry) => matchesProduct(entry.name, query));
     count.textContent = query ? t("ui.catalog.countOf", { count: found.length, total: data.fertilizers.length }) : t("ui.catalog.count", { count: data.fertilizers.length });
-    list.replaceChildren(...found.map((entry) => h("li", {}, h("button", { type: "button", "aria-current": selected?.name === entry.name ? "true" : null, onClick: () => select(entry) }, productName(entry.name), h("small", {}, formula(compositionText(entry) || t("ui.catalog.noComposition")))))));
+    list.replaceChildren(...found.map((entry) => h("li", {}, h("button", { type: "button", "aria-current": selected?.name === entry.name ? "true" : null, onClick: () => select(entry) }, describedName(entry.name), h("small", {}, formula(compositionText(entry) || t("ui.catalog.noComposition")))))));
     if (!found.length) list.append(h("li", { class: "picker-empty" }, t("ui.catalog.noMatch", { query })));
   }
 

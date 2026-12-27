@@ -15,7 +15,9 @@ guide stays available in the top bar and in **Settings**.
 
 1. Set the batch volume and the water in the bar at the top.
 2. Add products. The field lists the ones you use most, and **Browse** compares
-   all declared contents and filters by nutrient or brand.
+   all declared contents and filters by nutrient or brand. Common names such as
+   "calcium nitrate" or "Epsom salt" work in every language and also find the
+   brands made of that substance.
 3. Enter doses, or enter nutrient targets in mg/L and choose **Solve doses**.
 
 With targets set, a dose you type or change with the plus and minus buttons is

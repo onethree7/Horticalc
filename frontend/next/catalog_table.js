@@ -1,7 +1,8 @@
 // Editing many products at once, as in a spreadsheet. Nothing is stored before "Save changes".
 import { t } from "../i18n/runtime.js";
 import { data } from "./store.js";
-import { fill, formula, h, iconButton, matchesAll, parseNumber, toast } from "./ui.js";
+import { matchesProduct } from "./substances.js";
+import { fill, formula, h, iconButton, parseNumber, toast } from "./ui.js";
 
 const PAGE = 60;
 const BLANK = { name: "", liquid: false, weight_factor: 1, comp: {}, solver_max_dose_per_l: null };
@@ -109,7 +110,7 @@ export function createCatalogTable({ store, onRename }) {
 
   function rowIds() {
     const amount = (id) => (["name", "liquid"].includes(sort.key) ? 0 : Number(stored(base(id), sort.key)) || 0);
-    const ids = data.fertilizers.map(({ name }) => name).filter((name) => matchesAll(name, query));
+    const ids = data.fertilizers.map(({ name }) => name).filter((name) => matchesProduct(name, query));
     if (sort.key === "liquid") ids.sort((left, right) => sort.direction * (base(right).liquid - base(left).liquid) || left.localeCompare(right));
     else if (sort.key === "name") { if (sort.direction < 0) ids.reverse(); }
     else ids.sort((left, right) => sort.direction * (amount(right) - amount(left)) || left.localeCompare(right));

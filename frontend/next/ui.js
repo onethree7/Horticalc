@@ -1,5 +1,6 @@
 // Small DOM helpers shared by every view.
-import { t } from "../i18n/runtime.js";
+import { getLocale, t } from "../i18n/runtime.js";
+import { substanceName } from "./substances.js";
 
 export { matchesAll } from "./search.js";
 
@@ -63,9 +64,16 @@ export function formula(text) {
   return h("span", {}, parts);
 }
 
-/** Keep grades such as "11-0-0+16MgO" in one piece when a product name wraps. */
+/** Keep grades such as "11-0-0+16MgO" and chelates such as "Fe-DTPA" in one piece when a name wraps. Formulas wrap at their dots. */
 export function productName(name) {
-  return h("span", {}, name.split(/(\s+)/).map((part) => (/\d-|-\d/.test(part) ? h("span", { class: "nowrap" }, part) : part)));
+  const breakable = (part) => part.split(/(?<=·)/).flatMap((piece, index) => (index ? [h("wbr"), piece] : [piece]));
+  return h("span", {}, name.split(/(\s+)/).flatMap((part) => (/\d-|-\d|^[A-Z][a-z]-[A-Z]/.test(part) ? [h("span", { class: "nowrap" }, part)] : breakable(part))));
+}
+
+/** The product name, followed by the common name of its substance when that is not obvious. */
+export function describedName(name) {
+  const substance = substanceName(name, getLocale());
+  return substance ? h("span", {}, productName(name), " ", h("span", { class: "substance" }, substance)) : productName(name);
 }
 
 export function toast(message, { action, onAction, error = false } = {}) {

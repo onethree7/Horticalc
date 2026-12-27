@@ -60,7 +60,7 @@ checksum or build provenance, see [Verify a download](RELEASE.md#verify-a-downlo
 [www.horticalc.com][web] runs the same calculator without an installation, also
 on a phone.
 
-## First mix
+## First calculation
 
 The [guide][guide] explains every step with pictures. In short:
 

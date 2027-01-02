@@ -66,7 +66,8 @@ function historyLimit() {
     const value = Number(limit.value);
     if (!limit.value.trim() || !Number.isInteger(value) || value < 0 || value > 10000) { limit.value = kept(); toast(t("ui.settings.historyRange"), { error: true }); return; }
     if (value === 0 && !await confirmSheet(t("ui.settings.historyClearTitle"), t("history.confirmDisable"), t("ui.delete"))) { limit.value = kept(); return; }
-    save({ solver_history_limit: value });
+    await save({ solver_history_limit: value });
+    limit.value = kept();
   } });
   return h("label", { class: "setting" }, h("span", {}, t("ui.settings.history")), limit);
 }
@@ -127,11 +128,15 @@ export function openSolverSettings() {
   const value = (key) => session.solverConfig[key] ?? definitions.get(key)?.default;
   const body = h("div", { class: "stack" });
 
-  function set(key, next) {
-    session.solverConfig = { ...session.solverConfig, [key]: next };
+  function change(next) {
+    session.solverConfig = { ...session.solverConfig, ...next };
     save({ solver_config: session.solverConfig });
     edit(() => {}, { solve: true, merge: "solver-config" });
   }
+  const set = (key, next) => change({ [key]: next });
+  /** Elements that saved targets or settings leave out of the solution. */
+  const leftOut = () => value("ignored_elements") || [];
+  const without = (key) => ({ ignored_elements: leftOut().filter((entry) => entry !== key) });
   const check = (label, checked, onChange) => h("label", { class: "check" }, h("input", { type: "checkbox", checked, onChange: (event) => onChange(event.target.checked) }), label);
 
   function numberField(key, label = t(CONFIG_LABELS[key])) {
@@ -149,19 +154,22 @@ export function openSolverSettings() {
   }
 
   function priorities() {
-    const current = value("target_priorities") || {};
+    /** An element that is left out counts as 0 on both sides until one of them is changed. */
+    const current = (key) => (leftOut().includes(key) ? { under: 0, over: 0 } : { under: 3, over: 3, ...value("target_priorities")?.[key] });
     const select = (key, side) => {
       const field = h("select", { class: "field", "aria-label": t(`solver.priority.${side}Aria`, { element: key }), onChange: () => {
-        const mapping = window.structuredClone(value("target_priorities") || {});
-        mapping[key] = { under: 3, over: 3, ...mapping[key], [side]: Number(field.value) };
-        set("target_priorities", mapping);
+        change({ target_priorities: { ...value("target_priorities"), [key]: { ...current(key), [side]: Number(field.value) } }, ...without(key) });
       } }, [1, 2, 3, 4, 0].map((level) => h("option", { value: level }, level ? t(`solver.priority.level${level}`) : t("solver.priority.reportOnly"))));
-      field.value = String(current[key]?.[side] ?? 3);
+      field.value = String(current(key)[side]);
       return field;
     };
     return h("div", { class: "priorities" }, h("span", {}), h("span", { class: "metric-label" }, t("solver.priority.under")), h("span", { class: "metric-label" }, t("solver.priority.over")),
       NUTRIENTS.filter(({ key }) => !["Na", "Cl"].includes(key)).map(({ key, label }) => [h("span", {}, formula(nutrientLabel({ key, label }))), select(key, "under"), select(key, "over")]));
   }
+
+  /** Only precision has priorities. The other models need a way to take an element back in. */
+  const leftOutChecks = () => NUTRIENTS.filter(({ key }) => leftOut().includes(key)).map((nutrient) =>
+    check(formula(`${nutrientLabel(nutrient)}: ${t("solver.priority.reportOnly")}`), true, () => { change(without(nutrient.key)); render(); }));
 
   function ammoniumLimit() {
     const limits = value("concentration_limits") || {};
@@ -183,6 +191,7 @@ export function openSolverSettings() {
         h("input", { type: "radio", name: "solver-model", checked: model === key, onChange: () => { set("solver_model", key); render(); } }),
         h("span", {}, h("b", {}, solverModelLabel(key, t)), h("small", {}, MODEL_HINTS[key] && t(MODEL_HINTS[key])))))),
       check(t("ui.solver.urea"), doc.urea, (checked) => edit((draft) => { draft.urea = checked; }, { solve: true })),
+      model !== PRECISION_MODEL && leftOutChecks(),
       model === NNLS_TUNING_MODEL && [
         nitrogen(),
         check(t("ui.solver.sulfur"), value("s_objective_enabled"), (checked) => set("s_objective_enabled", checked)),

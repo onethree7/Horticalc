@@ -1,33 +1,16 @@
 // The new interface in a real browser: mixing, solving, saving, languages, appearance and the catalog table.
 const assert = require("node:assert");
-const fs = require("node:fs");
 const { chromium } = require("playwright");
+const { addProduct, baseUrl, closeSheet, dose, executablePath, openSettings, settle, start, watchErrors } = require("./next_helpers.cjs");
 
-const baseUrl = process.env.HORTICALC_TEST_URL || "http://127.0.0.1:8000/";
-const start = new globalThis.URL(baseUrl);
-start.pathname = "/next/";
-const candidates = process.platform === "win32"
-  ? ["C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"]
-  : ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"];
-const executablePath = process.env.HORTICALC_BROWSER_PATH || candidates.find((candidate) => fs.existsSync(candidate));
 const LANGUAGES = { de: "Dosen berechnen", nl: "Doses berekenen", es: "Calcular dosis", zh: "求解用量", en: "Solve doses" };
 const WINDOWS = [[1280, 860], [1000, 760], [640, 640]];
 /** Upright, and sideways below the address bar. Fingers get larger controls, so phones need their own page. */
 const PHONES = [[390, 800], [360, 700], [724, 292], [804, 324], [900, 400]];
 
-const settle = (page) => page.waitForTimeout(350).then(() => page.waitForFunction(() => !document.querySelector(".readout.is-busy"), null, { timeout: 15_000 }));
-const closeSheet = async (page) => { await page.locator(".sheet-head .icon-btn").last().click(); await page.locator("dialog[open]").waitFor({ state: "detached" }); };
-const openSettings = (page) => page.locator(".top > .icon-btn").last().click();
-const dose = (page, name) => page.locator(".row", { hasText: name }).locator(".dose").inputValue();
 const overflow = (page) => page.evaluate(() => [...document.querySelectorAll("#app, .top, .nav button, .readout, .metrics, .pane, .pane-head, .pane-tools, .pane-foot, .nutrient, .symbol, .btn, .row, .sheet-body, .sheet-foot, .shelf-value, .water-field, .segments, .tank, .setting, .catalog-detail")]
   .filter((element) => element.offsetParent && element.scrollWidth > element.clientWidth + 1)
   .map((element) => `${element.className || element.id} ${element.scrollWidth}>${element.clientWidth} ${element.innerText.slice(0, 50).replaceAll("\n", " ")}`));
-
-async function addProduct(page, text) {
-  await page.fill("#add-fertilizer", text);
-  await page.keyboard.press("Enter");
-  await page.locator(".row", { hasText: text }).first().waitFor();
-}
 
 async function welcome(page) {
   const dialog = page.getByRole("dialog", { name: "Welcome to Horticalc" });
@@ -205,9 +188,7 @@ async function appearance(page) {
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, locale: "en-US" });
     const page = await context.newPage();
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    const errors = watchErrors(page);
     await page.goto(start.href);
     await page.locator("#add-fertilizer").waitFor();
     for (const step of [welcome, mixAndSave, water, catalogTable, languages, appearance]) {

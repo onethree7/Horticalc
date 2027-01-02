@@ -53,7 +53,9 @@ its contribution to total nitrogen is unchanged.
 `ignored_elements` remains part of accepted persisted/API data and survives GUI
 load/save cycles for every model. The precision model displays each listed
 element at priority `0` in both directions. Editing either priority replaces
-that element's ignore entry with the selected directional priorities.
+that element's ignore entry with the selected directional priorities. For the
+other models the Solver settings list each element with a checkbox; clearing it
+makes the Solver aim for the element again.
 
 ## Automatic
 

@@ -33,7 +33,9 @@ def _wait_for_server(url: str) -> None:
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required")
-@pytest.mark.parametrize("smoke_script", ["frontend_smoke.cjs", "state_smoke.cjs", "next_smoke.cjs"])
+@pytest.mark.parametrize(
+    "smoke_script", ["frontend_smoke.cjs", "state_smoke.cjs", "next_smoke.cjs", "next_state_smoke.cjs"]
+)
 def test_frontend_workflows_execute_without_browser_errors(isolated_app_root: Path, smoke_script: str) -> None:
     assert (ROOT / "node_modules" / "playwright").exists() or os.environ.get("NODE_PATH"), (
         "Run npm ci to install the Playwright browser test dependency"
@@ -44,7 +46,7 @@ def test_frontend_workflows_execute_without_browser_errors(isolated_app_root: Pa
     url = f"http://127.0.0.1:{port}"
     server_environment = {
         **os.environ,
-        "HORTICALC_TEST_DISABLE_SOLVER_HISTORY": "1",
+        "HORTICALC_TEST_DISABLE_SOLVER_HISTORY": "0" if smoke_script == "next_state_smoke.cjs" else "1",
         "HORTICALC_SESSION_TOKEN": SESSION_TOKEN,
     }
     server = subprocess.Popen(

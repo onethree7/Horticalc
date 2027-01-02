@@ -2,6 +2,7 @@
 import * as api from "../app/api.js";
 import { nutrientSolutionHasSetup } from "../app/solver_payload.js";
 import { getLocale, t } from "../i18n/runtime.js";
+import { createLatestRequestGate } from "../request_gate.js";
 import { confirmSheet, h, icon, iconButton, matchesAll, openSheet, toast } from "./ui.js";
 import { NUTRIENTS, activeRows, adoptSolverConfig, data, doc, edit, hasTargets, loadWater, replaceDoc, session } from "./store.js";
 
@@ -17,6 +18,8 @@ function poolRows(fertilizers, allowed = [], fixed = {}) {
   return [...doses].map(([name, grams]) => ({ name, grams, mode: fixed[name] > 0 ? "lock" : "auto" }));
 }
 
+/* Each of these loads an entry and returns the step that puts it into the mix. */
+
 async function openRecipe({ filename }) {
   const recipe = await api.fetchRecipeData(filename, t("errors.loadRecipe"));
   const changes = {
@@ -27,11 +30,15 @@ async function openRecipe({ filename }) {
   if (stockWater) changes.water = { profile: "", name: t("ui.library.fromRecipe"), mg: stockWater.mg_per_l || {}, ro: stockWater.osmosis_percent || 0, edited: false };
   else if (recipe.water_profile) changes.water = await loadWater(yml(recipe.water_profile));
   if (changes.water && Number.isFinite(recipe.osmosis_percent) && !stockWater) changes.water.ro = recipe.osmosis_percent;
-  replaceDoc(changes);
+  return () => replaceDoc(changes);
 }
 
 async function openTarget({ filename }) {
   const target = await api.fetchNutrientSolutionData(filename, t("errors.loadNutrientSolution"));
+  return () => applyTarget(target);
+}
+
+function applyTarget(target) {
   edit((draft) => {
     draft.targets = positive(target.targets_mg_per_l || target.targets);
     draft.targetName = target.name || "";
@@ -52,12 +59,14 @@ async function openTarget({ filename }) {
 
 async function openRun({ id }) {
   const { setup, result: solved, created_at: created } = await api.fetchSolverHistoryEntry(id, t("errors.loadSolverHistoryEntry"));
-  adoptSolverConfig(setup.solver_config, { replace: true });
-  replaceDoc({
-    name: "", file: "", liters: setup.liters, targets: positive(setup.targets), targetName: t("ui.library.runFrom", { date: new Date(created).toLocaleDateString(getLocale(), { dateStyle: "medium" }) }), urea: Boolean(setup.urea_as_nh4), solved: true, stock: null,
-    water: { profile: "", name: t("ui.library.fromRun"), mg: setup.water_profile?.mg_per_l || {}, ro: setup.water_profile?.osmosis_percent || 0, edited: false },
-    rows: poolRows(solved.fertilizers, setup.fertilizers_allowed, setup.fixed_grams),
-  }, solved);
+  return () => {
+    adoptSolverConfig(setup.solver_config, { replace: true });
+    replaceDoc({
+      name: "", file: "", liters: setup.liters, targets: positive(setup.targets), targetName: t("ui.library.runFrom", { date: new Date(created).toLocaleDateString(getLocale(), { dateStyle: "medium" }) }), urea: Boolean(setup.urea_as_nh4), solved: true, stock: null,
+      water: { profile: "", name: t("ui.library.fromRun"), mg: setup.water_profile?.mg_per_l || {}, ro: setup.water_profile?.osmosis_percent || 0, edited: false },
+      rows: poolRows(solved.fertilizers, setup.fertilizers_allowed, setup.fixed_grams),
+    }, solved);
+  };
 }
 
 const favoriteKey = { recipes: "favorite_recipes", targets: "favorite_nutrient_solutions" };
@@ -81,6 +90,8 @@ export function openLibrary(initial = "recipes") {
   let kind = initial;
   let items = [];
   let limit = PAGE;
+  // The last choice counts, however long an earlier one takes to load. Closing cancels it.
+  const opening = createLatestRequestGate();
   const search = h("input", { type: "search", class: "field", "aria-label": t("ui.library.search"), autocomplete: "off", onInput: () => { limit = PAGE; render(); },
     onKeydown: (event) => { if (event.key === "Enter") list.querySelector(".lib-open")?.click(); if (event.key === "ArrowDown") { event.preventDefault(); list.querySelector(".lib-open")?.focus(); } } });
   const list = h("ul", { class: "lib-list", onKeydown: (event) => {
@@ -92,7 +103,7 @@ export function openLibrary(initial = "recipes") {
   } });
   const tabs = h("div", { class: "segments", role: "tablist" }, Object.keys(SOURCES).map((key) =>
     h("button", { type: "button", role: "tab", "data-kind": key, onClick: () => switchTo(key) }, t(`ui.library.${key}`))));
-  const { close } = openSheet({ title: t("ui.open"), body: [tabs, search, list], wide: true });
+  const { close } = openSheet({ title: t("ui.open"), body: [tabs, search, list], wide: true, onClose: opening.invalidate });
 
   const favorites = () => new Set(data.preferences[favoriteKey[kind]] || []);
   const isStarred = (item) => (kind === "runs" ? item.pinned : favorites().has(item.filename));
@@ -121,10 +132,13 @@ export function openLibrary(initial = "recipes") {
   }
 
   async function open(item) {
+    const version = opening.reserve();
     try {
-      await SOURCES[kind].open(item);
+      const apply = await SOURCES[kind].open(item);
+      if (!opening.isCurrent(version)) return;
+      apply();
       close();
-    } catch (error) { toast(error.message, { error: true }); }
+    } catch (error) { if (opening.isCurrent(version)) toast(error.message, { error: true }); }
   }
 
   function render() {

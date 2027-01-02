@@ -1,6 +1,7 @@
 // Water analysis: rarely changed, so it lives in a side sheet instead of a page.
 import * as api from "../app/api.js";
 import { t } from "../i18n/runtime.js";
+import { createLatestRequestGate } from "../request_gate.js";
 import { NUTRIENTS, data, doc, edit, endMerge, loadWater, nutrientLabel, resolveWater, result, subscribe, waterName } from "./store.js";
 import { confirmSheet, fill, formatMg, formula, h, openSheet, parseNumber, toast } from "./ui.js";
 
@@ -13,6 +14,7 @@ const FIELDS = [
 export function openWater() {
   let mmol = false;
   const inputs = new Map();
+  const loading = createLatestRequestGate();
   const mass = (key) => (mmol && data.molar[key] ? data.molar[key] : 1);
   const show = (key) => { const value = (doc.water.mg[key] || 0) / mass(key); return value ? String(Number(value.toPrecision(4))) : ""; };
 
@@ -22,14 +24,17 @@ export function openWater() {
   }, { solve: true, merge });
 
   const select = h("select", { class: "field", "aria-label": t("ui.water.analysisAria"), onChange: async () => {
-    if (!select.value) return;
+    const filename = select.value;
+    if (!filename) return;
+    const version = loading.reserve();
     try {
       const { ro } = doc.water;
-      const water = await loadWater(select.value);
+      const water = await loadWater(filename);
+      if (!loading.isCurrent(version)) return;
       edit((draft) => { draft.water = { ...water, ro: water.ro || ro }; }, { solve: true });
-      api.persistPreferences({ last_water_profile: select.value }).catch(() => {});
+      api.persistPreferences({ last_water_profile: filename }).catch(() => {});
       refresh();
-    } catch (error) { toast(error.message, { error: true }); }
+    } catch (error) { if (loading.isCurrent(version)) toast(error.message, { error: true }); }
   } });
   const fillSelect = () => {
     select.replaceChildren(h("option", { value: "" }, doc.water.profile ? t("ui.water.choose") : waterName()),

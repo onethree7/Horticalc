@@ -52,11 +52,9 @@ def test_pyproject_packages_app_assets_for_wheel_installs() -> None:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     data_files = pyproject["tool"]["setuptools"]["data-files"]
 
-    assert "frontend/index.html" in data_files["frontend"]
-    assert "frontend/app.js" not in data_files["frontend"]
+    assert data_files["frontend"] == ["frontend/preferences.json", "frontend/request_gate.js"]
     assert data_files["frontend/app"] == ["frontend/app/*.js"]
     assert "frontend/i18n/*.js" in data_files["frontend/i18n"]
-    assert data_files["frontend/styles"] == ["frontend/styles/*.css"]
     assert set(data_files["frontend/next"]) == {f"frontend/next/*.{kind}" for kind in ("html", "js", "css", "svg")}
     assert data_files["frontend/next/fonts"] == ["frontend/next/fonts/*"]
     assert "data/*.csv" in data_files["data"]

@@ -11,8 +11,8 @@ const { t } = i18n;
 export const THEME_KEY = "horticalc.next.theme";
 export const SCALE_KEY = "horticalc.next.scale";
 const THEMES = ["system", "light", "dark", "contrast", "vt"];
-/** Where a theme chosen in the classic interface leads. All others are dark. */
-const CLASSIC_THEMES = { "horticalc-light": "light", "solarized-light": "light", "windows-95": "light", "high-contrast": "contrast", "vt-green": "vt" };
+/** Where a theme saved before version 0.8 leads. All others are dark. */
+const OLD_THEMES = { "horticalc-light": "light", "solarized-light": "light", "windows-95": "light", "high-contrast": "contrast", "vt-green": "vt" };
 
 export function applyTheme(theme) {
   if (theme === "system") delete document.documentElement.dataset.theme;
@@ -39,8 +39,8 @@ function setScale(percent) {
 
 /** Preferences outlive the browser storage, which depends on the local port. */
 export function adoptAppearance({ appearance, theme, ui_scale: scale }) {
-  const fromClassic = theme && (CLASSIC_THEMES[theme] || "dark");
-  const wanted = [appearance, storageGet(THEME_KEY, null), fromClassic].find((entry) => THEMES.includes(entry));
+  const fromOld = theme && (OLD_THEMES[theme] || "dark");
+  const wanted = [appearance, storageGet(THEME_KEY, null), fromOld].find((entry) => THEMES.includes(entry));
   if (wanted) setTheme(wanted);
   if (FALLBACK_UI_SCALES.includes(scale)) setScale(scale);
 }
@@ -107,7 +107,7 @@ export function openSettings() {
       platform.settingsSection(),
       h("h3", {}, t("ui.settings.keyboard")),
       h("dl", { class: "keys" }, keys.map(([key, text]) => h("div", {}, h("dt", {}, key), h("dd", {}, t(text))))),
-      h("p", { class: "muted" }, `${["Horticalc", platform.edition, data.version].filter(Boolean).join(" ")}. `, platform.classicInterface ? h("a", { href: "/" }, t("ui.settings.classic")) : `${platform.stage && `${platform.stage}. `}GPL-3.0-or-later.`)),
+      h("p", { class: "muted" }, `${["Horticalc", platform.edition, data.version].filter(Boolean).join(" ")}. ${platform.stage && `${platform.stage}. `}GPL-3.0-or-later.`)),
   });
 }
 

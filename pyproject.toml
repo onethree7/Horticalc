@@ -55,10 +55,9 @@ where = ["src"]
 version = {attr = "horticalc.__version__"}
 
 [tool.setuptools.data-files]
-"frontend" = ["frontend/index.html", "frontend/preferences.json", "frontend/request_gate.js"]
+"frontend" = ["frontend/preferences.json", "frontend/request_gate.js"]
 "frontend/app" = ["frontend/app/*.js"]
 "frontend/i18n" = ["frontend/i18n/*.js"]
-"frontend/styles" = ["frontend/styles/*.css"]
 "frontend/next" = ["frontend/next/*.html", "frontend/next/*.js", "frontend/next/*.css", "frontend/next/*.svg"]
 "frontend/next/fonts" = ["frontend/next/fonts/*"]
 "frontend/references" = ["frontend/references/*.html"]

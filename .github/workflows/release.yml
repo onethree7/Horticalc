@@ -144,7 +144,7 @@ jobs:
 
               required_paths = [
                   app_root / "frontend",
-                  app_root / "frontend" / "index.html",
+                  app_root / "frontend" / "next" / "index.html",
                   app_root / "data",
                   app_root / "recipes",
                   app_root / "README.txt",

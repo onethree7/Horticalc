@@ -196,9 +196,8 @@ async function appearance(page) {
       console.log(`${step.name} ok`);
     }
     await page.goto(new globalThis.URL("/", baseUrl).href);
-    await page.locator('a[href="/next/"]').waitFor({ state: "attached" });
-    const icon = await page.locator('link[rel="icon"]').evaluate((link) => link.href);
-    assert.ok((await page.request.get(icon)).ok(), "The classic interface has a site icon");
+    await page.locator("#add-fertilizer").waitFor();
+    assert.strictEqual(new globalThis.URL(page.url()).pathname, "/next/", "The bare address leads to the interface");
     assert.deepStrictEqual(errors, [], "The browser reports no errors");
   } finally {
     await browser.close();

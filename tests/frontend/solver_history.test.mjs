@@ -1,30 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  compactSolverHistoryPreview,
-  formatSolverHistorySummary,
-} from "../../frontend/app/history.js";
 import { buildSolverPrintableText } from "../../frontend/app/solver_printable.js";
 import { createUnitService } from "../../frontend/app/units.js";
 
 const t = (key, params = {}) => `${key}${params.unit ? ` (${params.unit})` : ""}`;
-
-test("solver history summaries follow current volume units and retain compact NPK targets", () => {
-  const units = createUnitService();
-  const entry = {
-    created_at: "invalid",
-    liters: 10,
-    targets_mg_per_l: { N_total: 100, P: 20, K: 150 },
-  };
-
-  assert.equal(
-    formatSolverHistorySummary(entry, { locale: "en", units }),
-    "– · 10 L · N100/P20/K150",
-  );
-  units.setVolumeUnit("us_gallon");
-  assert.match(formatSolverHistorySummary(entry, { locale: "en", units }), /2\.6417 US gal/);
-});
 
 test("printable solver history uses stored fertilizer kinds and canonical calculation data", () => {
   const units = createUnitService();
@@ -59,15 +39,4 @@ test("printable solver history uses stored fertilizer kinds and canonical calcul
   assert.match(text, /1-2-3/);
   assert.match(text, /1\.200/);
   assert.match(text, /N\s+100\s+99\s+-1/);
-});
-
-test("solver history hover preview is a bounded excerpt with a dialog hint", () => {
-  const text = Array.from({ length: 24 }, (_, index) => `line ${index + 1}`).join("\n");
-  const preview = compactSolverHistoryPreview(text, "Click for the complete output", 5);
-
-  assert.equal(
-    preview,
-    "line 1\nline 2\nline 3\nline 4\nline 5\n\n… Click for the complete output",
-  );
-  assert.equal(compactSolverHistoryPreview("line 1\nline 2", "More", 5), "line 1\nline 2");
 });

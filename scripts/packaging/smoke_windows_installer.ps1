@@ -167,7 +167,7 @@ foreach ($cacheSentinel in $webviewCacheSentinels) {
 $webviewStateSentinel = Join-Path $webviewDefault "Local Storage/installer-smoke-state.txt"
 New-Item -ItemType Directory -Path (Split-Path -Parent $webviewStateSentinel) -Force | Out-Null
 Set-Content -LiteralPath $webviewStateSentinel -Value "preserve"
-$repairTarget = Join-Path $installRootPath "frontend/index.html"
+$repairTarget = Join-Path $installRootPath "frontend/next/index.html"
 Remove-Item -LiteralPath $repairTarget
 
 Invoke-Setup -MergeTasks "!startmenuicon,desktopicon"

@@ -177,10 +177,8 @@ are advisory and do not establish either incompatibility or compatibility.
 Loading a version-one recipe attachment migrates mineral-free preparation-water
 settings to version two and saves the original file beside it with a
 `.legacy-backup` suffix (numbered when necessary). Mineralized preparation water
-is rejected with an explanation; the original file stays unchanged. The desktop
-snapshot uses the same migration through an internal endpoint and retains its
-original value under `last_solution_calculated_stock_backup`. Normal planning
-and saving accept only the current schema.
+is rejected with an explanation; the original file stays unchanged. Normal
+planning and saving accept only the current schema.
 
 ## Nutrient target profiles
 

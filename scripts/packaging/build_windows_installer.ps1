@@ -24,7 +24,7 @@ if ([string]::IsNullOrWhiteSpace($ArtifactBaseName)) {
 $requiredPaths = @(
     (Join-Path $sourceDir "Horticalc.exe"),
     (Join-Path $sourceDir "_internal/pythonnet/runtime/Python.Runtime.dll"),
-    (Join-Path $sourceDir "frontend/index.html"),
+    (Join-Path $sourceDir "frontend/next/index.html"),
     (Join-Path $sourceDir "LICENSE"),
     (Join-Path $repoRoot "assets/horticalc.ico"),
     $installerScript

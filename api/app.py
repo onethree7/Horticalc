@@ -226,8 +226,7 @@ async def desktop_session(request: Request, call_next):
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
     if request.method in {"GET", "HEAD"} and (
-        request.url.path in {"/", "/index.html", "/request_gate.js"}
-        or request.url.path.startswith(("/app/", "/i18n/", "/styles/", "/next/"))
+        request.url.path == "/request_gate.js" or request.url.path.startswith(("/app/", "/i18n/", "/next/"))
     ):
         response.headers["Cache-Control"] = "no-cache"
     response.headers["Content-Security-Policy"] = (
@@ -1256,8 +1255,6 @@ def _record_solver_history(
     result_data: dict[str, Any],
     water_profile_data: dict[str, Any] | None,
 ) -> None:
-    if os.environ.get("HORTICALC_TEST_DISABLE_SOLVER_HISTORY") == "1":
-        return
     limit = _effective_solver_history_limit()
     if limit == 0:
         return
@@ -1296,6 +1293,11 @@ def _record_solver_history(
         "calculation": calculation,
     }
     append_solver_history(_solver_history_path(), entry, limit)
+
+
+@app.get("/", include_in_schema=False)
+def start_page() -> RedirectResponse:
+    return RedirectResponse(url="/next/")
 
 
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

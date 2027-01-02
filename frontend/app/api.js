@@ -80,7 +80,6 @@ export const fetchWaterProfileData = (filename, message) =>
   getJson(`/water-profiles/${encodeURIComponent(filename)}`, message);
 export const saveWaterProfileData = (payload, message) =>
   postJson("/water-profiles", payload, message);
-export const fetchDefaultRecipe = (message) => getJson("/recipes/default", message);
 export const fetchRecipes = (message) => getJson("/recipes", message);
 export const fetchRecipeData = (filename, message) =>
   getJson(`/recipes/${encodeURIComponent(filename)}`, message);
@@ -97,7 +96,6 @@ export const deleteNutrientSolutionData = (filename, message) =>
 export const calculate = (payload, message) => postJson("/calculate", payload, message);
 export const solve = (payload, message) => postJson("/solve", payload, message);
 export const planStocks = (payload, message) => postJson("/stock-solutions/plan", payload, message);
-export const migrateStockSettings = (settings, message) => postJson("/stock-solutions/migrate-settings", { settings }, message);
 export const fetchSolverHistory = (message) => getJson("/solver-history", message);
 export const fetchSolverHistoryEntry = (entryId, message) =>
   getJson(`/solver-history/${encodeURIComponent(entryId)}`, message);
@@ -118,17 +116,6 @@ export async function fetchFertilizerCompKeys(message) {
 export async function fetchSolverConfigDefinitions(message) {
   const data = await getJson("/schema/solver-config", message);
   return data?.definitions || [];
-}
-
-export async function fetchPreferenceOptions(message) {
-  const data = await getJson("/schema/preferences", message);
-  return {
-    defaultTheme: data?.default_theme,
-    defaultUiScale: data?.default_ui_scale,
-    themes: Array.isArray(data?.themes) ? data.themes : [],
-    uiScales: Array.isArray(data?.ui_scales) ? data.ui_scales : [],
-    locales: Array.isArray(data?.locales) ? data.locales : [],
-  };
 }
 
 function normalizeDefinitions(entries, factorKey, canonicalKey, message) {

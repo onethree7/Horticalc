@@ -2,8 +2,6 @@ export const DEFAULT_LITERS = 10;
 export const DEFAULT_VOLUME_UNIT = "liter";
 export const DEFAULT_SOLID_DOSE_UNIT = "gram";
 export const DEFAULT_LIQUID_DOSE_UNIT = "milliliter";
-export const DEFAULT_THEME = "horticalc-dark";
-export const DEFAULT_UI_SCALE = 100;
 export const FALLBACK_UI_SCALES = [75, 80, 90, 100, 110, 125, 150];
 
 export const FALLBACK_VOLUME_UNITS = [
@@ -27,81 +25,13 @@ export const FALLBACK_LIQUID_VOLUME_UNITS = [
   { key: "imperial_fluid_ounce", label: "Imperial fluid ounce", symbol: "Imp fl oz", milliliters_per_unit: 28.4130625 },
 ];
 
-export const THEME_STORAGE_KEY = "horticalc.theme";
-
-export const LAST_SOLUTION_CALCULATED_KEY = "last_solution_calculated";
-export const SUMMARY_VIEW_KEY = "horticalc.summary_view";
-export const ION_NITROGEN_EXPANDED_KEY = "horticalc.ion_n_expanded";
-export const SOLVER_AUTO_APPLY_KEY = "horticalc.solver_auto_apply";
-export const LAST_FERTILIZERS_ALLOWED_CONTEXT_KEY_PREFIX = "last_fertilizers_allowed::";
-
 export const NUTRIENT_FORMATTER = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
   useGrouping: false,
 });
-export const SOLVER_MAX_FORMATTER = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 6,
-  useGrouping: false,
-});
-export const ION_FORMATTER = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-  useGrouping: false,
-});
-export const NUTRIENT_INTEGER_FORMATTER = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-  useGrouping: false,
-});
 
-export const NITROGEN_COLUMNS = [
-  { key: "N_NO3", label: "NO3", labelKey: "solver.nNo3" },
-  { key: "N_NH4", label: "NH4", labelKey: "solver.nNh4" },
-  { key: "N_UREA", label: "UREA", labelKey: "solver.nUrea" },
-];
-
-export const SUMMARY_COLUMN_ORDER = [
-  { oxide: "N_total", element: "N_total", oxideHeaderLabelKey: "solver.nTotal", ionHeaderLabelKey: "solver.nTotal" },
-  { oxide: "P2O5", element: "P", oxideHeaderLabel: "P2O5", ionHeaderLabel: "P" },
-  { oxide: "K2O", element: "K", oxideHeaderLabel: "K2O", ionHeaderLabel: "K" },
-  { oxide: "CaO", element: "Ca", oxideHeaderLabel: "CaO", ionHeaderLabel: "Ca" },
-  { oxide: "MgO", element: "Mg", oxideHeaderLabel: "MgO", ionHeaderLabel: "Mg" },
-  { oxide: "SO4", element: "S", oxideHeaderLabel: "SO4", ionHeaderLabel: "S" },
-  { oxide: "Fe", element: "Fe", oxideHeaderLabel: "Fe", ionHeaderLabel: "Fe" },
-  { oxide: "Mn", element: "Mn", oxideHeaderLabel: "Mn", ionHeaderLabel: "Mn" },
-  { oxide: "Cu", element: "Cu", oxideHeaderLabel: "Cu", ionHeaderLabel: "Cu" },
-  { oxide: "Zn", element: "Zn", oxideHeaderLabel: "Zn", ionHeaderLabel: "Zn" },
-  { oxide: "B", element: "B", oxideHeaderLabel: "B", ionHeaderLabel: "B" },
-  { oxide: "Mo", element: "Mo", oxideHeaderLabel: "Mo", ionHeaderLabel: "Mo" },
-  { oxide: "SiO2", element: "Si", oxideHeaderLabel: "SiO2", ionHeaderLabel: "Si" },
-  { oxide: "Na2O", element: "Na", oxideHeaderLabel: "Na2O", ionHeaderLabel: "Na" },
-  { oxide: "Cl", element: "Cl", oxideHeaderLabel: "Cl", ionHeaderLabel: "Cl" },
-  { oxide: "HCO3", element: "HCO3", oxideHeaderLabel: "HCO3", ionHeaderLabel: "HCO3" },
-];
-
-export const FALLBACK_SOLVER_CONFIG_DEFINITIONS = [
-  {
-    key: "solver_model",
-    type: "string",
-    defaultValue: "automatic",
-    choices: ["automatic", "precision", "nnls_tuning"],
-  },
-  { key: "relative_weighting", type: "boolean", defaultValue: false },
-  { key: "nitrogen_objective_mode", type: "string", defaultValue: "n_total_only" },
-  { key: "overshoot_penalty", type: "number", defaultValue: 1, minimum: 0 },
-  { key: "irls_max_outer_iter", type: "integer", defaultValue: 4, minimum: 1, maximum: 12 },
-  { key: "scale_eps_mg_per_l", type: "number", defaultValue: 1, exclusiveMinimum: 0 },
-  { key: "s_objective_enabled", type: "boolean", defaultValue: false },
-  { key: "singleton_supplier_enabled", type: "boolean", defaultValue: false },
-  { key: "singleton_share_threshold", type: "number", defaultValue: 0.85, minimum: 0, maximum: 1 },
-  { key: "singleton_max_regress_pp", type: "number", defaultValue: 0.25, minimum: 0 },
-  { key: "singleton_underfill_enabled", type: "boolean", defaultValue: true },
-  { key: "singleton_underfill_share_threshold", type: "number", defaultValue: 0.85, minimum: 0, maximum: 1 },
-  { key: "singleton_underfill_max_iter", type: "integer", defaultValue: 2, minimum: 1, maximum: 8 },
-  { key: "n_total_governor_enabled", type: "boolean", defaultValue: false },
-  { key: "n_total_governor_weight", type: "number", defaultValue: 1, minimum: 0 },
-  { key: "hit_tolerance_percent", type: "number", defaultValue: 1, minimum: 0, maximum: 100 },
-  { key: "dose_step", type: "number", defaultValue: 0, minimum: 0 },
+/** The order of a copied mix. */
+export const ELEMENT_ORDER = [
+  "N_total", "P", "K", "Ca", "Mg", "S", "Fe", "Mn", "Cu", "Zn", "B", "Mo", "Si", "Na", "Cl", "HCO3",
 ];

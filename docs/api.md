@@ -163,7 +163,6 @@ is internal to the desktop UI; the supported external
 calculation and Solver contracts are unchanged.
 
 `POST /stock-solutions/migrate-settings` accepts a persisted attachment in
-`settings` and returns current settings. It is used once for a saved desktop
-snapshot, under the same session/origin checks. Legacy mineralized preparation
-water returns `400` rather than being replaced silently; normal planning rejects
-legacy attachment fields with `422`.
+`settings` and returns current settings, under the same session/origin
+checks. Legacy mineralized preparation water returns `400` rather than being
+replaced silently; normal planning rejects legacy attachment fields with `422`.

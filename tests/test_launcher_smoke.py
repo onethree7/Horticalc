@@ -68,7 +68,7 @@ def test_app_root_candidate_requires_frontend_data_and_recipe(tmp_path) -> None:
     empty_root = tmp_path / "empty"
     installed_root = tmp_path / "installed"
     for relative in (
-        "frontend/index.html",
+        "frontend/next/index.html",
         "frontend/preferences.json",
         "data/fertilizers.csv",
         "recipes/default.yml",

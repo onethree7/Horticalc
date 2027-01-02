@@ -1,4 +1,4 @@
-import { NUTRIENT_FORMATTER, SUMMARY_COLUMN_ORDER } from "./constants.js";
+import { ELEMENT_ORDER, NUTRIENT_FORMATTER } from "./constants.js";
 import { buildAlignedRows, buildDoseTable, formatNumber } from "./formatting.js";
 import { formatClipboardIonLabel, solverResultDisplayKeys } from "./solver_payload.js";
 import { solverDiagnosticsSummary, solverModelLabel, targetPrioritySummary } from "./solver_presentation.js";
@@ -69,7 +69,7 @@ export function buildSolverPrintableText({
   const targets = result?.targets_mg_per_l || {};
   const achieved = result?.achieved_elements_mg_per_l || {};
   const errors = result?.errors_mg_per_l || {};
-  const solverRows = solverResultDisplayKeys(result, SUMMARY_COLUMN_ORDER).map((key) => {
+  const solverRows = solverResultDisplayKeys(result, ELEMENT_ORDER).map((key) => {
     const targetValue = Number(targets[key] ?? 0);
     const achievedValue = Number(achieved[key] ?? 0);
     const errorValue = Number.isFinite(errors[key])
@@ -94,7 +94,7 @@ export function buildSolverPrintableText({
 
   lines.push("");
   lines.push(t("solver.clipboardIons"));
-  const ionRows = SUMMARY_COLUMN_ORDER.map(({ element }) => [
+  const ionRows = ELEMENT_ORDER.map((element) => [
     formatClipboardIonLabel(element),
     formatNumber(Number(ionValues[element]), NUTRIENT_FORMATTER),
   ]);

@@ -9,8 +9,7 @@ import {
 } from "./constants.js";
 import { parseDecimalInput } from "./formatting.js";
 
-export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange = () => {} } = {}) {
-  let liters = DEFAULT_LITERS;
+export function createUnitService() {
   let volumeUnits = [...FALLBACK_VOLUME_UNITS];
   let massUnits = [...FALLBACK_MASS_UNITS];
   let liquidVolumeUnits = [...FALLBACK_LIQUID_VOLUME_UNITS];
@@ -112,7 +111,6 @@ export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange
   return {
     configure,
     setFertilizers(value) { fertilizers = value || []; },
-    get liters() { return liters; },
     get volumeUnit() { return volumeUnit; },
     get solidDoseUnit() { return solidDoseUnit; },
     get liquidDoseUnit() { return liquidDoseUnit; },
@@ -135,19 +133,7 @@ export function createUnitService({ onLitersChange = () => {}, onDoseUnitsChange
       return formatted === "-" ? "0" : formatted;
     },
     setVolumeUnit(value) { volumeUnit = normalizeVolumeUnit(value); },
-    setSolidDoseUnit(value, notify = false) {
-      solidDoseUnit = normalizeSolidDoseUnit(value);
-      if (notify) onDoseUnitsChange();
-    },
-    setLiquidDoseUnit(value, notify = false) {
-      liquidDoseUnit = normalizeLiquidDoseUnit(value);
-      if (notify) onDoseUnitsChange();
-    },
-    setLiters(value, options = {}) {
-      const previousLiters = liters;
-      const nextLiters = validLiters(value);
-      liters = nextLiters;
-      onLitersChange({ previousLiters, nextLiters, ...options });
-    },
+    setSolidDoseUnit(value) { solidDoseUnit = normalizeSolidDoseUnit(value); },
+    setLiquidDoseUnit(value) { liquidDoseUnit = normalizeLiquidDoseUnit(value); },
   };
 }

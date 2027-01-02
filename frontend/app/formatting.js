@@ -7,15 +7,6 @@ export function parseDecimalInput(raw) {
   return Number.isFinite(value) ? value : null;
 }
 
-export function decimalInputValue(raw, fallback = 0) {
-  const parsed = parseDecimalInput(raw);
-  return parsed === null ? fallback : parsed;
-}
-
-export function normalizeDecimalInputElement(input, value, fallback = "0") {
-  input.value = Number.isFinite(value) ? String(value) : fallback;
-}
-
 const defaultNumberFormatter = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 3,
   maximumFractionDigits: 3,

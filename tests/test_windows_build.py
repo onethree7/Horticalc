@@ -75,7 +75,7 @@ def test_installer_stops_before_compilation_when_version_discovery_fails(tmp_pat
     for name in (
         "dist/Horticalc/Horticalc.exe",
         "dist/Horticalc/_internal/pythonnet/runtime/Python.Runtime.dll",
-        "dist/Horticalc/frontend/index.html",
+        "dist/Horticalc/frontend/next/index.html",
         "dist/Horticalc/LICENSE",
         "assets/horticalc.ico",
         "scripts/packaging/horticalc.iss",

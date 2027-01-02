@@ -291,7 +291,7 @@ def test_retention_failure_reports_failure_after_preferences_are_persisted(api_c
     assert load_user_preferences()["solver_history_limit"] == 10
 
 
-def test_appearance_is_kept_apart_from_the_classic_theme(api_client: TestClient, monkeypatch, tmp_path) -> None:
+def test_appearance_is_kept_apart_from_an_older_theme(api_client: TestClient, monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(paths, "app_root", lambda: tmp_path)
     api_client.put("/preferences", json={"theme": "dracula"})
 

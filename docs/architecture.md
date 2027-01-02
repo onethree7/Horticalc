@@ -25,7 +25,7 @@ Closing that window stops uvicorn and removes the lock.
 
 ## Request flow
 
-Calculator requests pass validated fertilizer doses and water data from the UI
+Calculation requests pass validated fertilizer doses and water data from the UI
 through `POST /calculate` to `compute_solution()` in
 `src/horticalc/core.py`. The core performs composition conversion, water
 mixing, ion and balance calculations, EC, NPK metrics, and Sluijsmann without a
@@ -54,28 +54,21 @@ is complete, further receive calls use the transport so response handling
 observes the actual client connection lifetime.
 
 The frontend uses native ES modules with no production bundler or
-Python–JavaScript bridge. Feature controllers own their UI state; shared
-transport, formatting, units, and storage helpers remain independent of the
-feature DOM.
+Python–JavaScript bridge. The interface is in `frontend/next/`; `/` leads there.
+`store.js` owns the document, undo and the calculate and solve cycle; the other
+modules render it and send edits to it. Transport, formatting, units and storage
+in `frontend/app/` are independent of the page, texts are in `frontend/i18n/`.
 
-The launcher opens the new interface in `frontend/next/`. `store.js` owns the
-document, undo and the calculate and solve cycle; the other modules render it
-and send edits to it. It uses the transport, unit, formatting and translation
-modules of the classic interface in `frontend/index.html`, which stays
-available. Both keep language and interface scale in the shared preferences;
-the new interface stores its colours as `appearance`, separate from `theme`.
-A theme there is one block of custom properties in `frontend/next/style.css`.
+Language, interface scale and colours are kept in the preferences, the colours
+as `appearance`. A `theme` saved before version 0.8 only decides the first
+appearance. A theme is one block of custom properties in
+`frontend/next/style.css`.
 
 Clipboard exports share column alignment and fertilizer-table rendering in
 `frontend/app/formatting.js`, quantity formatting in the unit service and the
-clipboard transport in `frontend/app/notifications.js`. Sidebar ratio rows are
-shared with Calculator's export. Stock preparation exports plain text through
-this same path.
-
-Stock preparation is a Calculator subview owned by `frontend/app/stocks.js`.
-Calculator and Solver retain the accepted request alongside its result; changes
-to calculation inputs invalidate dependent preparation output. The composition
-root connects the controllers without cross-feature imports.
+clipboard transport in `frontend/next/ui.js`. The stock plan is rendered by
+`frontend/next/stock.js` and written as text by `frontend/app/stocks.js`. It
+follows the mix; an answer to an older request is discarded.
 
 `src/horticalc/stock_solutions.py` scales the selected recipe using the existing
 fertilizer definitions. It compares declared composition between different
@@ -93,19 +86,16 @@ The planner has no filesystem or HTTP operations and does not alter Solver
 objectives. The API validates input and returns the preparation plan. Stocks
 retain reviewed material fingerprints until explicit reassessment. Export
 readiness is calculated by the planner from assignments, capacity and pending
-product changes; chemical guidance remains advisory. Batch-volume changes
-refresh an open preparation view after Calculator accepts its scaled request,
-using the existing request gate to discard superseded preparation responses.
-Configured stock volumes and concentration factors stay unchanged. Stocks
-use mineral-free RO/distilled preparation water. The existing core computes
-the diluted result using an additive-volume estimate for displaced batch
-water. It does not predict concentrate pH, solubility,
-temperature-dependent stability or shelf life. Recipe attachments persist
-settings and source-water context; derived output is recomputed.
+product changes; chemical guidance remains advisory. Configured stock volumes
+and concentration factors stay unchanged. Stocks use mineral-free RO/distilled
+preparation water. The existing core computes the diluted result using an
+additive-volume estimate for displaced batch water. It does not predict
+concentrate pH, solubility, temperature-dependent stability or shelf life.
+Recipe attachments persist settings and source-water context; derived output is
+recomputed.
 
-The reading action opens both external articles in the system browser through
-the desktop renderer's existing new-window handler. Text selection overlapping
-the stock panel is copied as plain text so HTML form options are not exported.
+Links to further reading open in the system browser through the desktop
+renderer's existing new-window handler.
 
 ## AppRoot and persistence
 
